@@ -57,31 +57,40 @@ node server.js
 
 A ready-made `.env.example` is included. Node 22.5+ can load it directly with `node --env-file=.env server.js`.
 
-### Deploy it
+### Deploy it (Vercel + Firebase Firestore — Free)
 
-The only state is the SQLite file, so the app needs a **long-running Node process and a persistent disk**. Serverless platforms with an ephemeral filesystem (Vercel functions, Netlify functions, free tiers without a volume) will lose every registration on restart — they are not suitable unless `DB_PATH` points at a mounted volume.
+This repo is pre-configured to deploy for free on **Vercel** with **Firebase Firestore** as the persistent database (`vercel.json` + `api/index.js` + `lib/store-firestore.js`), while still supporting local SQLite when running `npm start` without Firebase env vars.
 
-1. **Create the service** on any Node host (Railway, Render with a disk, Fly.io with a volume, a VPS, or Docker).
-2. **Build / start commands:** none for build; start with `npm start` (or `node server.js`). Node **22.5+** is required (`node:sqlite`).
-3. **Attach a persistent volume** and set:
-   - `HOST=0.0.0.0`
-   - `DB_PATH=/data/gdgc.db` (or the mount path your host provides)
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD` — a unique organizer login for this deployment
-   - `TRUST_PROXY=1` — when the platform terminates HTTPS for you
-   - `COOKIE_SECURE=1` — optional; usually detected from `X-Forwarded-Proto`
-4. **Health check:** `GET /api/health`.
-5. **Docker:**
+1. **Create a Firebase project (free Spark plan):**
+   - In the Firebase Console, create a project and enable **Cloud Firestore** (production mode).
+   - Paste the rules from `firestore.rules` into **Firestore → Rules** and publish them (locks down direct client access — all DB calls go through the server).
+   - Go to **Project Settings → Service accounts → Generate new private key** and download the JSON file. *(Do not commit this file.)*
+2. **Import the repo into Vercel (free Hobby plan):**
+   - Vercel automatically uses `vercel.json` (static files from `public/`, `/api/*` routed to `api/index.js`).
+   - Make sure Node.js version is **22.x** or **24.x** in **Settings → General → Node.js Version**.
+3. **Add Environment Variables in Vercel (Settings → Environment Variables):**
+   - `ADMIN_EMAIL` — your organizer login email
+   - `ADMIN_PASSWORD` — a strong unique password (**required** in production; the app refuses to use the default password when `NODE_ENV=production` or `VERCEL=1`)
+   - Either:
+     - `FIREBASE_SERVICE_ACCOUNT_JSON` — the contents of the downloaded service account JSON file, **or**
+     - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` (keep `\n` newlines)
+   - `COOKIE_SECURE=1` (optional — also auto-detected via `X-Forwarded-Proto: https`)
+4. **Deploy** and verify `GET /api/health` returns `{ "ok": true, ... }`, then visit `/admin` to sign in.
 
-   ```bash
-   docker build -t gdgc-msit .
-   docker run -p 3000:3000 -v gdgc-data:/data \
-     -e ADMIN_EMAIL=lead@example.com -e ADMIN_PASSWORD=your-long-unique-password1 \
-     gdgc-msit
-   ```
+The organizer account is seeded only if it does not exist yet. Changing `ADMIN_PASSWORD` after the first boot does not rewrite an existing account.
 
-   The image binds to `0.0.0.0:3000`, stores SQLite at `/data/gdgc.db` and trusts the platform proxy.
+#### Alternative: Docker / VM with persistent disk (SQLite)
 
-The organizer account is seeded only if it does not exist. Changing `ADMIN_PASSWORD` after the first boot does not rewrite an existing account — remove the database (or use a fresh volume) to re-seed.
+If you prefer self-hosting with SQLite instead of Firebase, run the included `Dockerfile`:
+
+```bash
+docker build -t gdgc-msit .
+docker run -p 3000:3000 -v gdgc-data:/data \
+  -e ADMIN_EMAIL=lead@example.com -e ADMIN_PASSWORD=your-long-unique-password1 \
+  gdgc-msit
+```
+
+The image binds to `0.0.0.0:3000`, stores SQLite at `/data/gdgc.db` and trusts the platform proxy.
 
 ---
 

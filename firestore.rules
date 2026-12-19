@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// All database access goes through the server-side Firebase Admin SDK
+// (Vercel serverless functions / Node server). Deny all direct client access.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
