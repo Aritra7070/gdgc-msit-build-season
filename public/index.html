@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GDGC MSIT — The student build club at Meghnad Saha Institute of Technology</title>
+  <meta name="description" content="GDGC MSIT is the Google Developer Groups on Campus chapter at Meghnad Saha Institute of Technology, Kolkata. 1,810 members, six build tracks, workshops, makeathons and a season of shipping things together.">
+  <meta name="theme-color" content="#F3F0E7">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/img/favicon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GDGC MSIT — The student build club at MSIT">
+  <meta property="og:description" content="1,810 students learning Google technologies by shipping real things together. Workshops, projects, makeathons and the people you build with.">
+  <meta property="og:image" content="/assets/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/base.css?v=4">
+  <link rel="stylesheet" href="/assets/css/site.css?v=9">
+  <script src="/assets/js/theme-init.js?v=1"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-head" id="top">
+    <div class="wrap head-inner">
+      <a class="brand" href="/" aria-label="GDGC MSIT home">
+        <img class="brand-lockup brand-lockup--light" src="/assets/img/gdg-lockup-black.svg?v=2" alt="Google Developer Groups" width="240" height="24">
+        <img class="brand-lockup brand-lockup--dark" src="/assets/img/gdg-lockup-white.svg" alt="Google Developer Groups" width="240" height="24">
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-chapter">MSIT<span>Kolkata</span></span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#club">The club</a>
+        <a href="#tracks">Tracks</a>
+        <a href="#events">Events</a>
+        <a href="#team">Team</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="head-actions">
+        <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" data-theme-toggle>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"></path>
+          </svg>
+        </button>
+        <a class="head-login" href="#" data-open-auth="login" data-auth-label>Log in</a>
+        <button class="btn btn-primary btn-sm head-join" type="button" data-open-auth="join">Join the club</button>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-haspopup="dialog" data-open-menu>
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
+
+  <main id="main">
+    <!-- ============================================================ HERO -->
+    <section class="hero" aria-labelledby="hero-title" data-hero>
+      <div class="wrap">
+        <div class="hero-meta reveal">
+          <span class="meta-item"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> GDG on Campus</span>
+          <span class="meta-item">Season 2025—26</span>
+          <span class="meta-item hide-sm">Meghnad Saha Institute of Technology</span>
+          <span class="meta-item">Kolkata, IN</span>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title" class="reveal" data-delay="1">The student <em>build club</em> at MSIT.</h1>
+            <p class="hero-lede reveal" data-delay="2">1,810 students learning Google technologies by shipping real things together — workshops, makeathons and projects, plus the people you will build with for the next four years.</p>
+            <div class="hero-actions reveal" data-delay="3">
+              <button class="btn btn-primary" type="button" data-open-auth="join">
+                Join the club
+                <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>
+              </button>
+              <a class="btn btn-ghost" href="#events">See the season</a>
+            </div>
+            <p class="hero-note reveal" data-delay="4">Free to join · All years · Beginners welcome</p>
+          </div>
+
+          <div class="hero-art reveal" data-delay="2" aria-label="GDGC MSIT members">
+            <figure class="member-card member-card--back2" aria-hidden="true">
+              <img src="/assets/img/people/koyeliya.jpg" alt="" width="480" height="600" loading="eager">
+            </figure>
+            <figure class="member-card member-card--back1" aria-hidden="true">
+              <img src="/assets/img/people/devyansh.jpg" alt="" width="480" height="600" loading="eager">
+            </figure>
+            <figure class="member-card member-card--main">
+              <div class="member-card-photo">
+                <img src="/assets/img/people/aahana.jpg" alt="Portrait of Aahana Malakar, GDGC MSIT core team" width="480" height="600" loading="eager">
+              </div>
+              <figcaption class="member-card-meta">
+                <span class="mono">Core team · 2024—25</span>
+                <strong>Aahana Malakar</strong>
+                <span class="member-card-foot"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> GDGC MSIT</span>
+              </figcaption>
+            </figure>
+
+            <div class="season-stamp">
+              <span class="stamp-number">1,810</span>
+              <span class="stamp-label">on the<br>chapter roster</span>
+            </div>
+
+            <a class="event-stub" href="https://gdg.community.dev/events/details/google-gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india-presents-gdgoc-msit-open-day-2026/" target="_blank" rel="noopener">
+              <span class="stub-top"><span class="mono">Season closer</span><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg></span>
+              <strong>Open Day ’26</strong>
+              <span class="stub-bottom"><span>02 Dec</span><span>JC Bose Auditorium</span></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-stats reveal" data-delay="4">
+          <div class="hero-stat"><strong data-count="1810">1,810</strong><span>members on the chapter page</span></div>
+          <div class="hero-stat"><strong data-count="20" data-suffix="+">20+</strong><span>events run on campus</span></div>
+          <div class="hero-stat"><strong data-count="6" data-pad="2">06</strong><span>build tracks to choose from</span></div>
+          <div class="hero-stat"><strong data-count="30" data-suffix="+">30+</strong><span>core team members</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ TICKER -->
+    <div class="ticker" aria-label="What the club works with">
+      <div class="ticker-track" aria-hidden="true">
+        <span>Web <i class="dot dot-blue"></i> AI &amp; ML <i class="dot dot-red"></i> Android <i class="dot dot-yellow"></i> Cloud <i class="dot dot-green"></i> Design <i class="dot dot-blue"></i> Open source <i class="dot dot-red"></i> Learn in public <i class="dot dot-yellow"></i> Ship together <i class="dot dot-green"></i></span>
+        <span>Web <i class="dot dot-blue"></i> AI &amp; ML <i class="dot dot-red"></i> Android <i class="dot dot-yellow"></i> Cloud <i class="dot dot-green"></i> Design <i class="dot dot-blue"></i> Open source <i class="dot dot-red"></i> Learn in public <i class="dot dot-yellow"></i> Ship together <i class="dot dot-green"></i></span>
+      </div>
+      <button class="ticker-pause" type="button" aria-label="Pause the moving strip" aria-pressed="false" data-ticker-pause>
+        <svg class="pause-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" fill="currentColor"></rect><rect x="7" y="1.5" width="3" height="9" fill="currentColor"></rect></svg>
+        <svg class="play-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 1.5 10 6l-7.5 4.5Z" fill="currentColor"></path></svg>
+      </button>
+    </div>
+
+    <!-- ============================================================ THE CLUB -->
+    <section class="section club" id="club" aria-labelledby="club-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="sec-label reveal"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> 01 / The club</p>
+          <div class="sec-head-grid">
+            <h2 id="club-title" class="reveal">Not a fan club.<br><em>A build club.</em></h2>
+            <p class="sec-intro reveal" data-delay="1">GDGC MSIT is the Google Developer Groups on Campus chapter at Meghnad Saha Institute of Technology. A student-run room full of people who would rather build the thing than talk about it.</p>
+          </div>
+        </header>
+
+        <div class="club-body">
+          <div class="club-copy reveal">
+            <p class="lead">A season here looks like a workshop on Tuesday, a half-finished project on Thursday, and a demo that finally works on Friday.</p>
+            <p>You do not need a portfolio to start. You need to show up. We run hands-on sessions across six tracks, put teams together for makeathons, and send people to Google’s campus programmes with something real in their hands.</p>
+
+            <ol class="principles">
+              <li>
+                <span class="principle-num mono">01</span>
+                <div><strong>Learn in public.</strong><p>Sessions are hands-on. You leave with something running, not just a page of notes.</p></div>
+              </li>
+              <li>
+                <span class="principle-num mono">02</span>
+                <div><strong>Build with people.</strong><p>Teams form across years and branches. That is the point, not a side effect.</p></div>
+              </li>
+              <li>
+                <span class="principle-num mono">03</span>
+                <div><strong>Ship what works.</strong><p>Demos, write-ups, open-source repos. The work leaves the room with your name on it.</p></div>
+              </li>
+            </ol>
+
+            <a class="text-link" href="#team">Meet the people behind it
+              <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>
+            </a>
+          </div>
+
+          <div class="club-roster" aria-label="A few faces from the community">
+            <figure class="roster-card reveal">
+              <img src="/assets/img/people/ashutosh.jpg" alt="Portrait of Ashutosh Raj" width="480" height="600" loading="lazy">
+              <figcaption><strong>Ashutosh Raj</strong><span class="mono">Community</span></figcaption>
+            </figure>
+            <figure class="roster-card reveal" data-delay="1">
+              <img src="/assets/img/people/bidisha.jpg" alt="Portrait of Bidisha Pandey" width="480" height="600" loading="lazy">
+              <figcaption><strong>Bidisha Pandey</strong><span class="mono">Community</span></figcaption>
+            </figure>
+            <figure class="roster-card reveal" data-delay="2">
+              <img src="/assets/img/people/kaustav.jpg" alt="Portrait of Kaustav Ray" width="480" height="600" loading="lazy">
+              <figcaption><strong>Kaustav Ray</strong><span class="mono">Community</span></figcaption>
+            </figure>
+            <figure class="roster-card reveal">
+              <img src="/assets/img/people/ishika.jpg" alt="Portrait of Ishika Das" width="480" height="600" loading="lazy">
+              <figcaption><strong>Ishika Das</strong><span class="mono">Community</span></figcaption>
+            </figure>
+            <figure class="roster-card reveal" data-delay="1">
+              <img src="/assets/img/people/soumyajit-nag.jpg" alt="Portrait of Soumyajit Nag" width="480" height="600" loading="lazy">
+              <figcaption><strong>Soumyajit Nag</strong><span class="mono">Community</span></figcaption>
+            </figure>
+            <figure class="roster-card reveal" data-delay="2">
+              <img src="/assets/img/people/sanchari.jpg" alt="Portrait of Sanchari Chakravorty" width="480" height="600" loading="lazy">
+              <figcaption><strong>Sanchari Chakravorty</strong><span class="mono">Community</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ TRACKS -->
+    <section class="section tracks" id="tracks" aria-labelledby="tracks-title">
+      <div class="wrap">
+        <div class="tracks-scroll" data-tracks-scroll>
+          <div class="tracks-sticky" data-tracks-sticky>
+            <header class="sec-head">
+              <p class="sec-label reveal"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> 02 / Tracks</p>
+              <div class="sec-head-grid">
+                <h2 id="tracks-title" class="reveal">Pick a lane.<br><em>Then build in it.</em></h2>
+                <p class="sec-intro reveal" data-delay="1">Every track runs sessions, a project squad and a demo slot. Start with one. Wander into the rest at any time.</p>
+              </div>
+            </header>
+
+            <div class="tracks-viewport" data-tracks-viewport>
+              <div class="track-grid tracks-rail" data-tracks-rail>
+                <article class="track-card">
+                  <div class="track-top"><span class="mono">01</span><span class="track-icon"><img src="/assets/icons/web.svg" alt="" width="26" height="26" loading="lazy"></span></div>
+                  <h3>Web Development</h3>
+                  <p>Ship fast, accessible sites and web apps with modern JavaScript, APIs and the odd late-night CSS bug.</p>
+                  <span class="track-foot mono">Workshops · Projects · Demos</span>
+                </article>
+                <article class="track-card">
+                  <div class="track-top"><span class="mono">02</span><span class="track-icon"><img src="/assets/icons/ai.svg" alt="" width="26" height="26" loading="lazy"></span></div>
+                  <h3>AI &amp; Machine Learning</h3>
+                  <p>Train small models, wire up APIs, and build with Gemini and TensorFlow without the hand-waving.</p>
+                  <span class="track-foot mono">Study jams · Agents · Vision</span>
+                </article>
+                <article class="track-card">
+                  <div class="track-top"><span class="mono">03</span><span class="track-icon"><img src="/assets/icons/android.svg" alt="" width="26" height="26" loading="lazy"></span></div>
+                  <h3>Android Development</h3>
+                  <p>Put an app in someone’s pocket with Kotlin, Jetpack Compose and a healthy disrespect for boilerplate.</p>
+                  <span class="track-foot mono">Compose · APIs · Play</span>
+                </article>
+                <article class="track-card">
+                  <div class="track-top"><span class="mono">04</span><span class="track-icon"><img src="/assets/icons/cloud.svg" alt="" width="26" height="26" loading="lazy"></span></div>
+                  <h3>Cloud &amp; DevOps</h3>
+                  <p>Deploy it, scale it, keep it online. Google Cloud, containers and the pipelines that hold it together.</p>
+                  <span class="track-foot mono">Deploy · Scale · Automate</span>
+                </article>
+                <article class="track-card">
+                  <div class="track-top"><span class="mono">05</span><span class="track-icon"><img src="/assets/icons/design.svg" alt="" width="26" height="26" loading="lazy"></span></div>
+                  <h3>UI/UX Design</h3>
+                  <p>Turn a rough idea into an interface people can use — research, wireframes, prototypes and critique.</p>
+                  <span class="track-foot mono">Figma · Systems · Testing</span>
+                </article>
+                <article class="track-card">
+                  <div class="track-top"><span class="mono">06</span><span class="track-icon"><img src="/assets/icons/oss.svg" alt="" width="26" height="26" loading="lazy"></span></div>
+                  <h3>Open Source</h3>
+                  <p>Make your first pull request, learn to read a codebase, and build in public with GitHub.</p>
+                  <span class="track-foot mono">Git · Reviews · Hacktoberfest</span>
+                </article>
+                <article class="track-cta" aria-label="Join the club">
+                  <div class="track-top"><span class="mono">Your move</span><span class="track-cta-arrow" aria-hidden="true">↗</span></div>
+                  <h3>Pick one.<br><em>Start building.</em></h3>
+                  <p>No portfolio, no plan, no prior code required. Bring the curiosity — we will help you find the track.</p>
+                  <button class="btn btn-primary btn-sm" type="button" data-open-auth="join">Join the club
+                    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>
+                  </button>
+                </article>
+              </div>
+            </div>
+
+            <div class="tracks-meta">
+              <p class="tracks-note">Not sure where to start? <button class="link-btn" type="button" data-open-auth="join">Join the club</button> and we will point you at the next beginner session.</p>
+              <div class="tracks-progress" aria-hidden="true"><span data-tracks-bar></span></div>
+              <p class="tracks-count mono" aria-hidden="true"><span data-tracks-current>01</span><span class="tracks-count-sep">/</span>06</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ EVENTS -->
+    <section class="section events" id="events" aria-labelledby="events-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="sec-label reveal"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> 03 / The season</p>
+          <div class="sec-head-grid">
+            <h2 id="events-title" class="reveal">Four nights.<br><em>A whole season.</em></h2>
+            <div class="sec-intro reveal" data-delay="1">
+              <p>From a makeathon in October to Open Day in December, here is what the 2026 season looked like on campus.</p>
+              <a class="text-link" href="https://gdg.community.dev/gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india/" target="_blank" rel="noopener">Full chapter calendar
+                <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <div class="event-feature reveal">
+          <a class="event-feature-media" href="https://gdg.community.dev/events/details/google-gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india-presents-gdgoc-msit-open-day-2026/" target="_blank" rel="noopener" aria-label="Open Day 2026 event page">
+            <img src="/assets/img/events/openday.jpg" alt="GDGC Open Day 2026 poster" width="900" height="900" loading="lazy">
+            <span class="event-feature-tag mono">Season closer</span>
+          </a>
+          <div class="event-feature-copy">
+            <p class="mono event-date">02 December 2026 · 3:30 PM</p>
+            <h3>GDGoC MSIT<br>Open Day ’26</h3>
+            <p>The doors opened to every year, every branch. A room of demos, a table of tracks, and the easiest way to find out what the club actually does.</p>
+            <dl class="event-facts">
+              <div><dt class="mono">Venue</dt><dd>JC Bose Auditorium, MSIT</dd></div>
+              <div><dt class="mono">Format</dt><dd>Open house · All years</dd></div>
+            </dl>
+            <a class="btn btn-primary" href="https://gdg.community.dev/events/details/google-gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india-presents-gdgoc-msit-open-day-2026/" target="_blank" rel="noopener">
+              Event page
+              <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="event-list">
+          <a class="event-row reveal" href="https://gdg.community.dev/events/details/google-gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india-presents-tokenized-one-job-billions-of-parameters/" target="_blank" rel="noopener">
+            <span class="event-row-date mono">06 Nov 2026</span>
+            <span class="event-row-thumb"><img src="/assets/img/events/tokenized.jpg" alt="" width="120" height="120" loading="lazy"></span>
+            <span class="event-row-title"><strong>Tokenized: one job, billions of parameters</strong><span>AI &amp; ML session</span></span>
+            <span class="event-row-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg></span>
+          </a>
+          <a class="event-row reveal" href="https://gdg.community.dev/events/details/google-gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india-presents-cloudverse-26/" target="_blank" rel="noopener">
+            <span class="event-row-date mono">01 Nov 2026</span>
+            <span class="event-row-thumb"><img src="/assets/img/events/cloudverse.jpg" alt="" width="120" height="120" loading="lazy"></span>
+            <span class="event-row-title"><strong>CLOUDVERSE ’26</strong><span>Cloud &amp; DevOps day</span></span>
+            <span class="event-row-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg></span>
+          </a>
+          <a class="event-row reveal" href="https://gdg.community.dev/events/details/google-gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india-presents-campus-jams-4/" target="_blank" rel="noopener">
+            <span class="event-row-date mono">24 Oct 2026</span>
+            <span class="event-row-thumb"><img src="/assets/img/events/campusjams.jpg" alt="" width="120" height="120" loading="lazy"></span>
+            <span class="event-row-title"><strong>Campus JAMS #4</strong><span>Makeathon, part 2</span></span>
+            <span class="event-row-arrow" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg></span>
+          </a>
+        </div>
+
+        <div class="archive reveal">
+          <div class="archive-head">
+            <h3>From the workshop archive</h3>
+            <p class="mono">Study jams, build sessions and first-timer workshops</p>
+          </div>
+          <ul class="archive-list">
+            <li><img src="/assets/img/events/gen-ai-study-jam.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Gen AI Study Jam</strong><span class="mono">30-day campaign</span></div></li>
+            <li><img src="/assets/img/events/build-with-ai.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Build with AI</strong><span class="mono">AI workshop</span></div></li>
+            <li><img src="/assets/img/events/cloud-ft-web.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Cloud ft. Web</strong><span class="mono">Cross-track workshop</span></div></li>
+            <li><img src="/assets/img/events/intro-to-figma.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Intro to Figma</strong><span class="mono">Design workshop</span></div></li>
+            <li><img src="/assets/img/events/hacktoberfest.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Guide to Hacktoberfest</strong><span class="mono">Open source</span></div></li>
+            <li><img src="/assets/img/events/tech-winter-break.jpg" alt="" width="72" height="72" loading="lazy"><div><strong>Tech Winter Break</strong><span class="mono">Solution Challenge prep</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ RECORD -->
+    <section class="section record" id="record" aria-labelledby="record-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="sec-label reveal"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> 04 / The record</p>
+          <div class="sec-head-grid">
+            <h2 id="record-title" class="reveal">The year,<br><em>in evidence.</em></h2>
+            <p class="sec-intro reveal" data-delay="1">No trophies to polish. Just a community that kept showing up, and a calendar that kept filling.</p>
+          </div>
+        </header>
+
+        <div class="record-grid">
+          <div class="record-numbers reveal">
+            <div class="record-number"><strong>1,810</strong><span>members on the GDG chapter page</span></div>
+            <div class="record-number"><strong>20+</strong><span>events run since the club started</span></div>
+            <div class="record-number"><strong>06</strong><span>tracks with active project squads</span></div>
+            <div class="record-number"><strong>30+</strong><span>students on the core team</span></div>
+            <p class="record-source mono">Source: GDGC MSIT chapter page and event archive, December 2026.</p>
+          </div>
+
+          <div class="record-timeline reveal" data-delay="1">
+            <h3 class="mono">The 2026 season</h3>
+            <ol>
+              <li><span class="mono">24 Oct</span><div><strong>Campus JAMS #4</strong><p>Makeathon, part 2. Teams, pizza and a deadline.</p></div></li>
+              <li><span class="mono">01 Nov</span><div><strong>CLOUDVERSE ’26</strong><p>A day on deploying, scaling and staying online.</p></div></li>
+              <li><span class="mono">06 Nov</span><div><strong>Tokenized</strong><p>One job, billions of parameters. An AI &amp; ML deep dive.</p></div></li>
+              <li><span class="mono">02 Dec</span><div><strong>Open Day ’26</strong><p>The season closer. Every track in one room.</p></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ FIELD NOTES -->
+    <section class="scroll-quote" aria-labelledby="field-note-title" data-quote>
+      <div class="quote-pin">
+        <div class="wrap quote-inner">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <div class="quote-top mono"><span>Field notes / 2026</span><span>GDGC MSIT · Kolkata</span></div>
+          <blockquote id="field-note-title">
+            <span class="quote-line">The best thing</span>
+            <span class="quote-line">we build every year</span>
+            <span class="quote-line"><em>is the room itself.</em></span>
+          </blockquote>
+          <div class="quote-foot mono">
+            <span>Build Season · field notes</span>
+            <span class="quote-meter" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ TEAM -->
+    <section class="section team" id="team" aria-labelledby="team-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="sec-label reveal"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> 05 / The team</p>
+          <div class="sec-head-grid">
+            <h2 id="team-title" class="reveal">The people<br><em>behind the build.</em></h2>
+            <p class="sec-intro reveal" data-delay="1">Organizers keep the calendar moving. The core team runs the sessions, makes the posters, writes the copy and fixes the projector five minutes before doors.</p>
+          </div>
+        </header>
+
+        <div class="organizers">
+          <article class="organizer reveal">
+            <div class="organizer-photo"><img src="/assets/img/people/raunak.jpg" alt="Portrait of Raunak Das" width="480" height="600" loading="lazy"></div>
+            <div class="organizer-meta">
+              <span class="mono">Lead organizer</span>
+              <h3>Raunak Das</h3>
+              <a href="https://gdg.community.dev/u/m2jzw2/" target="_blank" rel="noopener" aria-label="Raunak Das on the GDG community">Profile <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg></a>
+            </div>
+          </article>
+          <article class="organizer reveal" data-delay="1">
+            <div class="organizer-photo"><img src="/assets/img/people/saikat.jpg" alt="Portrait of Saikat Kumar Sardar" width="480" height="600" loading="lazy"></div>
+            <div class="organizer-meta">
+              <span class="mono">Organizer</span>
+              <h3>Saikat Kumar Sardar</h3>
+              <a href="https://gdg.community.dev/u/mcr895/" target="_blank" rel="noopener" aria-label="Saikat Kumar Sardar on the GDG community">Profile <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg></a>
+            </div>
+          </article>
+          <article class="organizer reveal" data-delay="2">
+            <div class="organizer-photo"><img src="/assets/img/people/anushka.jpg" alt="Portrait of Anushka Pain" width="480" height="600" loading="lazy"></div>
+            <div class="organizer-meta">
+              <span class="mono">Organizer</span>
+              <h3>Anushka Pain</h3>
+              <a href="https://gdg.community.dev/u/mn3ke9/" target="_blank" rel="noopener" aria-label="Anushka Pain on the GDG community">Profile <svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="core-team reveal">
+          <div class="core-team-head">
+            <h3>Core team <span class="mono">’24—25</span></h3>
+            <p class="mono">The ones who kept the lights on</p>
+          </div>
+          <ul class="core-list">
+            <li><img src="/assets/img/people/arpan.jpg" alt="Portrait of Arpan Kumar De" width="480" height="600" loading="lazy"><span>Arpan Kumar De</span></li>
+            <li><img src="/assets/img/people/debarghya.jpg" alt="Portrait of Debarghya Saha" width="480" height="600" loading="lazy"><span>Debarghya Saha</span></li>
+            <li><img src="/assets/img/people/rohan.jpg" alt="Portrait of Rohan Mandal" width="480" height="600" loading="lazy"><span>Rohan Mandal</span></li>
+            <li><img src="/assets/img/people/sahil.jpg" alt="Portrait of Sahil Kumar Singh" width="480" height="600" loading="lazy"><span>Sahil Kumar Singh</span></li>
+            <li><img src="/assets/img/people/sulagna.jpg" alt="Portrait of Sulagna Datta" width="480" height="600" loading="lazy"><span>Sulagna Datta</span></li>
+            <li><img src="/assets/img/people/sayantika.jpg" alt="Portrait of Sayantika Dey" width="480" height="600" loading="lazy"><span>Sayantika Dey</span></li>
+            <li><img src="/assets/img/people/sreejita.jpg" alt="Portrait of Sreejita Chakraborty" width="480" height="600" loading="lazy"><span>Sreejita Chakraborty</span></li>
+            <li><img src="/assets/img/people/vigyant.jpg" alt="Portrait of Vigyant Gupta" width="480" height="600" loading="lazy"><span>Vigyant Gupta</span></li>
+          </ul>
+          <p class="core-note">Plus 20 more who ran stalls, took photos, checked registrations and stayed back to clear the room.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ CONNECT -->
+    <section class="section connect" id="connect" aria-labelledby="connect-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="sec-label reveal"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> 06 / Ways in</p>
+          <div class="sec-head-grid">
+            <h2 id="connect-title" class="reveal">Three ways<br><em>into the room.</em></h2>
+            <p class="sec-intro reveal" data-delay="1">You do not have to be a member to come to a session. But the member card has its perks.</p>
+          </div>
+        </header>
+
+        <div class="connect-grid">
+          <article class="connect-card connect-card--primary reveal">
+            <span class="mono connect-num">01 / Join</span>
+            <h3>Become a member.</h3>
+            <p>Get your member card, event invites and a track to start in. Open to every MSIT student, all years, no experience needed.</p>
+            <button class="btn btn-primary" type="button" data-open-auth="join">Join the club
+              <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>
+            </button>
+            <span class="connect-note mono">Free · Takes a minute</span>
+          </article>
+
+          <article class="connect-card reveal" data-delay="1">
+            <span class="mono connect-num">02 / Attend</span>
+            <h3>Come to a session.</h3>
+            <p>The calendar lives on the GDG chapter page. Workshops, study jams, makeathons and Open Day — guests are welcome at all of them.</p>
+            <a class="text-link" href="https://gdg.community.dev/gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india/" target="_blank" rel="noopener">See the calendar
+              <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14 14 6M8 6h6v6"></path></svg>
+            </a>
+            <span class="connect-note mono">Free · All years</span>
+          </article>
+
+          <article class="connect-card reveal" data-delay="2">
+            <span class="mono connect-num">03 / Follow</span>
+            <h3>Follow the build.</h3>
+            <p>Posters, demos and photos land on Instagram and LinkedIn first. That is where the next workshop gets announced.</p>
+            <div class="connect-socials">
+              <a class="text-link" href="https://www.instagram.com/gdgc_msit/" target="_blank" rel="noopener">Instagram ↗</a>
+              <a class="text-link" href="https://www.linkedin.com/company/google-developer-group-on-campus-msit/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            </div>
+            <span class="connect-note mono">@gdgc_msit</span>
+          </article>
+        </div>
+
+        <div class="faq" id="faq">
+          <div class="faq-head reveal">
+            <p class="sec-label"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> FAQ</p>
+            <h3>Questions we get<br><em>every semester.</em></h3>
+          </div>
+          <div class="faq-list">
+            <div class="faq-item reveal">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-1">
+                <span>What exactly is GDGC MSIT?</span><span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-1" hidden><p>GDGC MSIT is the Google Developer Groups on Campus chapter at Meghnad Saha Institute of Technology, Kolkata. A student-run community supported by Google, focused on learning and building with Google technologies.</p></div>
+            </div>
+            <div class="faq-item reveal">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-2">
+                <span>I have never written code. Can I still join?</span><span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-2" hidden><p>Yes. Every track has beginner sessions, and several people in the room started with us. Come to one workshop before you decide anything.</p></div>
+            </div>
+            <div class="faq-item reveal">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-3">
+                <span>Who can be a member?</span><span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-3" hidden><p>Any student at MSIT, from first year to final year, across every branch. Membership is free.</p></div>
+            </div>
+            <div class="faq-item reveal">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-4">
+                <span>What happens at an event?</span><span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-4" hidden><p>Usually a short talk, a long hands-on block, and time to break things with someone sitting next to you. Bring a laptop and an idea.</p></div>
+            </div>
+            <div class="faq-item reveal">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-5">
+                <span>How much time does it take?</span><span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-5" hidden><p>As much as you want. Attend the sessions that fit your week. The core team is the only role with a real calendar commitment.</p></div>
+            </div>
+            <div class="faq-item reveal">
+              <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-6">
+                <span>What do I get after registering here?</span><span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a" id="faq-6" hidden><p>A member card in your account, a track on your profile, and first word on workshops and makeathons. You will also want to join the official GDG chapter page for the public calendar.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ JOIN BAND -->
+    <section class="join-band" aria-labelledby="join-title">
+      <div class="join-band-top mono" aria-hidden="true">
+        <span>GDGC MSIT</span><span>SEASON 2025—26</span><span>KOLKATA, IN</span>
+      </div>
+      <div class="wrap join-band-inner">
+        <p class="sec-label sec-label--invert reveal"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Your move</p>
+        <h2 id="join-title" class="reveal">Your first commit<br><em>starts here.</em></h2>
+        <div class="join-band-actions reveal" data-delay="1">
+          <button class="btn btn-invert" type="button" data-open-auth="join">Join the club
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>
+          </button>
+          <span class="join-band-note mono">Free · All years · One minute</span>
+        </div>
+        <div class="join-band-stamp" aria-hidden="true"><span>BUILD</span><span>LEARN</span><span>SHARE</span><span>REPEAT</span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ FOOTER -->
+  <footer class="site-foot">
+    <div class="wrap">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <img src="/assets/img/gdg-lockup-white.svg" alt="Google Developer Groups" width="300" height="30" loading="lazy">
+          <p class="foot-chapter">GDGC MSIT <span class="mono">/ Meghnad Saha Institute of Technology</span></p>
+          <p class="foot-address">Sector V, Salt Lake<br>Kolkata, West Bengal</p>
+          <div class="foot-dots" aria-hidden="true"><i class="dot dot-blue"></i><i class="dot dot-red"></i><i class="dot dot-yellow"></i><i class="dot dot-green"></i></div>
+        </div>
+        <nav class="foot-nav" aria-label="Footer">
+          <div>
+            <h3 class="mono">Explore</h3>
+            <a href="#club">The club</a>
+            <a href="#tracks">Tracks</a>
+            <a href="#events">Events</a>
+            <a href="#record">The record</a>
+          </div>
+          <div>
+            <h3 class="mono">Connect</h3>
+            <a href="https://www.instagram.com/gdgc_msit/" target="_blank" rel="noopener">Instagram ↗</a>
+            <a href="https://www.linkedin.com/company/google-developer-group-on-campus-msit/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a href="https://x.com/gdg_msit" target="_blank" rel="noopener">X ↗</a>
+            <a href="https://gdg.community.dev/gdg-on-campus-meghnad-saha-institute-of-technology-kolkata-india/" target="_blank" rel="noopener">GDG chapter ↗</a>
+          </div>
+          <div>
+            <h3 class="mono">Account</h3>
+            <a href="/portal.html">My member card</a>
+            <a href="#" data-open-auth="login">Member log in</a>
+            <a href="#" data-open-auth="join">Join the club</a>
+            <a href="/admin.html">Organizer sign-in</a>
+          </div>
+        </nav>
+      </div>
+      <div class="foot-bottom">
+        <p>© 2026 GDGC MSIT. A student-run campus community. GDG, Google, Android, Google Cloud, TensorFlow and related marks are trademarks of Google LLC. This is not an official Google website.</p>
+        <p class="mono">Built by the web team · <a href="#top">Back to top ↑</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================ MOBILE MENU -->
+  <dialog class="menu-dialog" id="menu-dialog" aria-label="Menu">
+    <div class="menu-inner">
+      <div class="menu-top">
+        <span class="mono">GDGC MSIT / MENU</span>
+        <button class="menu-close" type="button" aria-label="Close menu" data-close-menu>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"></path></svg>
+        </button>
+      </div>
+      <nav class="menu-nav" aria-label="Mobile">
+        <a href="#club" data-close-menu><span class="mono">01</span> The club</a>
+        <a href="#tracks" data-close-menu><span class="mono">02</span> Tracks</a>
+        <a href="#events" data-close-menu><span class="mono">03</span> Events</a>
+        <a href="#team" data-close-menu><span class="mono">05</span> Team</a>
+        <a href="#faq" data-close-menu><span class="mono">06</span> FAQ</a>
+      </nav>
+      <div class="menu-actions">
+        <button class="btn btn-primary" type="button" data-open-auth="join">Join the club</button>
+        <button class="btn btn-ghost" type="button" data-open-auth="login">Log in</button>
+      </div>
+      <div class="menu-foot">
+        <a href="https://www.instagram.com/gdgc_msit/" target="_blank" rel="noopener">Instagram ↗</a>
+        <a href="https://www.linkedin.com/company/google-developer-group-on-campus-msit/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://x.com/gdg_msit" target="_blank" rel="noopener">X ↗</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================================================ AUTH -->
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
+    <div class="auth-shell">
+      <aside class="auth-aside">
+        <div class="auth-aside-top">
+          <img src="/assets/img/gdg-lockup-white.svg" alt="Google Developer Groups" width="220" height="22" loading="lazy">
+          <button class="auth-close" type="button" aria-label="Close" data-close-auth>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"></path></svg>
+          </button>
+        </div>
+        <div class="auth-aside-mid">
+          <p class="mono">GDGC MSIT / Membership</p>
+          <h2 id="auth-title">Join the<br><em>build club.</em></h2>
+          <p>One form. Free. Open to every MSIT student, all years and branches.</p>
+          <ul class="auth-perks">
+            <li><span class="dot dot-blue"></span> A member card with your track</li>
+            <li><span class="dot dot-red"></span> First word on workshops</li>
+            <li><span class="dot dot-yellow"></span> A team for the next makeathon</li>
+            <li><span class="dot dot-green"></span> Zero experience required</li>
+          </ul>
+        </div>
+        <div class="auth-aside-bottom mono">
+          <span>GDG ON CAMPUS</span><span>MSIT · KOLKATA</span>
+        </div>
+      </aside>
+
+      <div class="auth-main">
+        <div class="auth-tabs" role="tablist" aria-label="Membership">
+          <button role="tab" id="tab-join" aria-selected="true" aria-controls="panel-join" type="button" data-auth-tab="join">Join</button>
+          <button role="tab" id="tab-login" aria-selected="false" aria-controls="panel-login" type="button" data-auth-tab="login">Log in</button>
+        </div>
+
+        <section class="auth-panel" id="panel-join" role="tabpanel" aria-labelledby="tab-join">
+          <form id="join-form" novalidate>
+            <div class="form-head">
+              <h3>Create your member card</h3>
+              <p>Already registered? <button class="link-btn" type="button" data-auth-tab="login">Log in instead</button></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="join-name">Full name</label>
+                <input id="join-name" name="name" type="text" autocomplete="name" placeholder="Aritra Sen" required minlength="2" maxlength="60">
+                <p class="field-error" data-error-for="name" hidden></p>
+              </div>
+              <div class="field">
+                <label for="join-email">Email</label>
+                <input id="join-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+                <p class="field-error" data-error-for="email" hidden></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="join-password">Password</label>
+              <div class="password-wrap">
+                <input id="join-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8" maxlength="128" aria-describedby="password-hint">
+                <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" data-toggle-password="join-password">
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
+                </button>
+              </div>
+              <div class="strength" id="password-strength" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p class="field-hint" id="password-hint">At least 8 characters, with a letter and a number.</p>
+              <p class="field-error" data-error-for="password" hidden></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="join-branch">Branch</label>
+                <select id="join-branch" name="branch" required>
+                  <option value="" selected disabled>Select</option>
+                  <option>CSE</option><option>IT</option><option>ECE</option><option>EE</option>
+                  <option>ME</option><option>CE</option><option>BCA</option><option>MCA</option>
+                  <option>BBA</option><option>MBA</option><option>Other</option>
+                </select>
+                <p class="field-error" data-error-for="branch" hidden></p>
+              </div>
+              <div class="field">
+                <label for="join-year">Year</label>
+                <select id="join-year" name="year" required>
+                  <option value="" selected disabled>Select</option>
+                  <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+                </select>
+                <p class="field-error" data-error-for="year" hidden></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="join-track">Track you want to start in</label>
+              <select id="join-track" name="track" required>
+                <option value="" selected disabled>Pick a track</option>
+                <option>Web Development</option>
+                <option>AI &amp; Machine Learning</option>
+                <option>Android Development</option>
+                <option>Cloud &amp; DevOps</option>
+                <option>UI/UX Design</option>
+                <option>Open Source</option>
+              </select>
+              <p class="field-error" data-error-for="track" hidden></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="join-github">GitHub or portfolio <span class="label-optional">optional</span></label>
+                <input id="join-github" name="github" type="url" inputmode="url" placeholder="https://github.com/you" maxlength="200">
+                <p class="field-error" data-error-for="github" hidden></p>
+              </div>
+              <div class="field">
+                <label for="join-motivation">Why do you want to join? <span class="label-optional">optional</span></label>
+                <textarea id="join-motivation" name="motivation" rows="2" maxlength="400" placeholder="One line is enough."></textarea>
+                <p class="field-error" data-error-for="motivation" hidden></p>
+              </div>
+            </div>
+
+            <div class="honeypot" aria-hidden="true">
+              <label for="join-website">Website</label>
+              <input id="join-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button class="btn btn-primary btn-block" type="submit" data-submit>
+              <span class="btn-label">Create my member card</span>
+              <span class="btn-loading" hidden>Creating card…</span>
+            </button>
+            <p class="form-foot">By joining you agree to the <a href="https://developers.google.com/community-guidelines" target="_blank" rel="noopener">Google community guidelines</a>. We store only what you see here.</p>
+            <p class="form-error" role="alert" data-form-error hidden></p>
+          </form>
+
+          <div class="auth-success" data-join-success hidden>
+            <span class="success-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="19"></circle><path d="M15 24.5l6 6L34 18"></path></svg>
+            </span>
+            <p class="mono">You’re on the roster</p>
+            <h3>Welcome, <span data-success-name>friend</span>.</h3>
+            <p>Your member card is ready. We saved your track and branch so the next workshop email is not a guess.</p>
+            <div class="success-card mono">
+              <span>MEMBER ID</span><strong data-success-id>GDGC-26-0000</strong>
+            </div>
+            <div class="success-actions">
+              <a class="btn btn-primary" href="/portal.html">Open my member card</a>
+              <button class="btn btn-ghost" type="button" data-close-auth>Keep browsing</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login" hidden>
+          <form id="login-form" novalidate>
+            <div class="form-head">
+              <h3>Welcome back</h3>
+              <p>New here? <button class="link-btn" type="button" data-auth-tab="join">Create a card</button></p>
+            </div>
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+              <p class="field-error" data-error-for="email" hidden></p>
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <div class="password-wrap">
+                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+                <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" data-toggle-password="login-password">
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z"></path><circle cx="12" cy="12" r="2.8"></circle></svg>
+                </button>
+              </div>
+              <p class="field-error" data-error-for="password" hidden></p>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" data-submit>
+              <span class="btn-label">Log in</span>
+              <span class="btn-loading" hidden>Checking…</span>
+            </button>
+            <p class="form-error" role="alert" data-form-error hidden></p>
+            <p class="form-foot">Organizer? <a href="/admin.html">Use the organizer console</a>.</p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+
+  <script src="/assets/js/site.js?v=7" defer></script>
+</body>
+</html>

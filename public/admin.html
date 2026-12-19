@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organizer console — GDGC MSIT</title>
+  <meta name="description" content="The GDGC MSIT organizer console: sign in to read the chapter roster, filter members and export the registration list.">
+  <meta name="theme-color" content="#F3F0E7">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="/assets/img/favicon.png">
+  <link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/css/base.css?v=4">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=4">
+  <script src="/assets/js/theme-init.js?v=1"></script>
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+
+  <div class="admin-boot" data-boot aria-hidden="true">
+    <div class="admin-boot-inner">
+      <img src="/assets/img/gdg-lockup-black.svg?v=2" alt="" width="150" height="15" data-boot-lockup>
+      <span class="admin-boot-bar" aria-hidden="true"></span>
+      <p class="mono">Opening the organizer desk…</p>
+    </div>
+  </div>
+
+  <header class="site-head admin-top">
+    <div class="wrap head-inner">
+      <a class="brand" href="/" aria-label="GDGC MSIT home">
+        <img class="brand-lockup brand-lockup--light" src="/assets/img/gdg-lockup-black.svg?v=2" alt="Google Developer Groups" width="240" height="24">
+        <img class="brand-lockup brand-lockup--dark" src="/assets/img/gdg-lockup-white.svg" alt="Google Developer Groups" width="240" height="24">
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-chapter">MSIT<span>Kolkata</span></span>
+      </a>
+      <span class="admin-top-tag mono" aria-hidden="true">Organizer console</span>
+      <div class="admin-top-actions">
+        <a class="admin-site-link" href="/">View site ↗</a>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false" data-theme-toggle>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"></path></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8Z"></path></svg>
+        </button>
+        <div class="admin-user" data-app-only hidden>
+          <span class="admin-user-avatar" data-admin-initials aria-hidden="true">OC</span>
+          <span class="admin-user-meta">
+            <span class="mono">Organizer</span>
+            <span class="admin-user-email" data-admin-email>—</span>
+          </span>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" data-logout data-app-only hidden>Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="admin-main" class="admin-main">
+    <!-- ========================================================== SIGN IN -->
+    <div class="wrap login-stage" data-view-login>
+      <section class="access-card" aria-labelledby="access-title">
+        <div class="access-top">
+          <img src="/assets/img/gdg-lockup-white.svg" alt="Google Developer Groups" width="260" height="26">
+          <span class="access-chip mono"><span class="access-chip-dot" aria-hidden="true"></span> Restricted</span>
+        </div>
+
+        <div class="access-mid">
+          <p class="access-eyebrow mono">Organizer console / Season 2025—26</p>
+          <h2 id="access-title">Roster &amp;<br><em>records.</em></h2>
+          <p class="access-copy">The sensible part of the club site. One list of everyone who joined, kept behind an organizer login.</p>
+          <dl class="access-slip">
+            <div><dt class="mono">Scope</dt><dd>Member roster</dd></div>
+            <div><dt class="mono">Access</dt><dd>Organizers only</dd></div>
+            <div><dt class="mono">Session</dt><dd>Seven days</dd></div>
+          </dl>
+        </div>
+
+        <div class="access-bottom">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="mono">GDG on Campus · MSIT · Kolkata</span>
+        </div>
+        <span class="access-stamp" aria-hidden="true">Restricted<br>access</span>
+      </section>
+
+      <section class="login-box" aria-labelledby="login-title">
+        <p class="sec-label"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Organizer access</p>
+        <h1 id="login-title">The desk behind <em>the club</em>.</h1>
+        <p class="login-lede">Sign in with an organizer account to read the roster, filter it, and take a copy of the member list with you.</p>
+
+        <form class="login-form" data-login-form novalidate>
+          <div class="field" data-field="email">
+            <label for="admin-email">Organizer email</label>
+            <input id="admin-email" name="email" type="email" inputmode="email" autocomplete="username" spellcheck="false" placeholder="you@gdgcmsit.in" aria-describedby="admin-email-error">
+            <p class="field-error" id="admin-email-error" data-error-for="email" hidden></p>
+          </div>
+          <div class="field" data-field="password">
+            <label for="admin-password">Password</label>
+            <div class="password-wrap">
+              <input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" aria-describedby="admin-password-error">
+              <button class="password-toggle" type="button" data-password-toggle aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 12S5.9 5.8 12 5.8 21.6 12 21.6 12 18.1 18.2 12 18.2 2.4 12 2.4 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+            <p class="field-error" id="admin-password-error" data-error-for="password" hidden></p>
+          </div>
+
+          <div class="form-error" data-login-error role="alert" hidden></div>
+
+          <button class="btn btn-primary btn-block login-submit" type="submit" data-login-submit>
+            <span data-submit-label>Enter the console</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"></path></svg>
+          </button>
+        </form>
+
+        <div class="login-foot">
+          <p>Members sign in <a class="text-link" href="/?auth=login">on the main site</a>.</p>
+          <p class="mono">Authorised access only</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================== DASHBOARD -->
+    <div data-view-app hidden>
+      <div class="wrap dash-main">
+        <header class="dash-head">
+          <p class="sec-label"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Organizer desk / Season 2025—26</p>
+          <div class="dash-title-row">
+            <h1>The <em>roster</em>.</h1>
+            <div class="dash-actions">
+              <button class="btn btn-ghost" type="button" data-refresh>
+                <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 8.2A6.6 6.6 0 1 0 16.4 12"></path><path d="M16.8 3.6v4.7h-4.7"></path></svg>
+                Refresh
+              </button>
+              <a class="btn btn-primary" href="/api/admin/export.csv" download data-export>
+                <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8v9.4M6.2 8.6 10 12.4l3.8-3.8M3.4 13.6v2.1a1.5 1.5 0 0 0 1.5 1.5h10.2a1.5 1.5 0 0 0 1.5-1.5v-2.1"></path></svg>
+                Export CSV
+              </a>
+            </div>
+          </div>
+          <div class="dash-meta">
+            <span class="live-status"><span class="live-dot" aria-hidden="true"></span> Live from the chapter database</span>
+            <span data-today>—</span>
+            <span class="dash-meta-note">Everyone who registered through the site, newest first.</span>
+          </div>
+        </header>
+
+        <section class="stat-grid" aria-label="Roster summary">
+          <article class="stat-tile">
+            <div class="stat-top"><span class="mono">01 / Members</span><span class="stat-chip mono">All time</span></div>
+            <strong class="stat-value" data-stat="total">—</strong>
+            <div class="stat-foot">
+              <span class="stat-label">On the roster</span>
+              <span class="stat-note">every sign-up through the site</span>
+            </div>
+          </article>
+          <article class="stat-tile">
+            <div class="stat-top"><span class="mono">02 / This week</span><span class="stat-chip mono">7 days</span></div>
+            <strong class="stat-value" data-stat="week">—</strong>
+            <div class="stat-foot">
+              <span class="stat-label">New members</span>
+              <span class="stat-note">since this time last week</span>
+            </div>
+          </article>
+          <article class="stat-tile">
+            <div class="stat-top"><span class="mono">03 / Tracks</span><span class="stat-chip mono">Build</span></div>
+            <strong class="stat-value" data-stat="tracks">—</strong>
+            <div class="stat-foot">
+              <span class="stat-label">Tracks represented</span>
+              <span class="stat-note">of six build tracks</span>
+            </div>
+          </article>
+          <article class="stat-tile">
+            <div class="stat-top"><span class="mono">04 / Branches</span><span class="stat-chip mono">Campus</span></div>
+            <strong class="stat-value" data-stat="branches">—</strong>
+            <div class="stat-foot">
+              <span class="stat-label">Branches represented</span>
+              <span class="stat-note">departments in the room</span>
+            </div>
+          </article>
+        </section>
+
+        <div class="dash-grid">
+          <section class="panel" aria-labelledby="tracks-title">
+            <header class="panel-head">
+              <div>
+                <p class="panel-kicker mono">Distribution / 01</p>
+                <h2 id="tracks-title">By build track</h2>
+              </div>
+              <p class="panel-note">Tap a track to filter the roster.</p>
+            </header>
+            <div class="dist-list" data-track-bars>
+              <p class="panel-empty">Reading the distribution…</p>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="cohort-title">
+            <header class="panel-head">
+              <div>
+                <p class="panel-kicker mono">Cohort / 02</p>
+                <h2 id="cohort-title">Who is in the room</h2>
+              </div>
+            </header>
+            <div class="cohort-block">
+              <p class="cohort-label mono">Year of study</p>
+              <div class="year-list" data-year-list>
+                <p class="panel-empty">Reading the cohort…</p>
+              </div>
+            </div>
+            <div class="cohort-block">
+              <p class="cohort-label mono">Branches</p>
+              <div class="branch-chips" data-branch-chips>
+                <span class="panel-empty">Reading the cohort…</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="roster-panel" aria-labelledby="roster-title" data-roster>
+          <header class="roster-head">
+            <div class="roster-title">
+              <p class="panel-kicker mono">Roster / 03</p>
+              <h2 id="roster-title">Everyone who joined</h2>
+              <p class="roster-subtitle">Open a row for the full registration.</p>
+            </div>
+            <div class="roster-tools" role="search" aria-label="Search and filter members">
+              <div class="search-field">
+                <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.4"></circle><path d="m12.7 12.7 4 4"></path></svg>
+                <label class="sr-only" for="roster-q">Search members</label>
+                <input id="roster-q" type="search" placeholder="Search name, email or ID" autocomplete="off" spellcheck="false" data-search>
+              </div>
+              <label class="sr-only" for="roster-track">Filter by track</label>
+              <select id="roster-track" class="admin-select" data-filter-track>
+                <option value="">All tracks</option>
+                <option value="Web Development">Web Development</option>
+                <option value="AI &amp; Machine Learning">AI &amp; Machine Learning</option>
+                <option value="Android Development">Android Development</option>
+                <option value="Cloud &amp; DevOps">Cloud &amp; DevOps</option>
+                <option value="UI/UX Design">UI/UX Design</option>
+                <option value="Open Source">Open Source</option>
+              </select>
+              <label class="sr-only" for="roster-year">Filter by year</label>
+              <select id="roster-year" class="admin-select" data-filter-year>
+                <option value="">All years</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" type="button" data-reset>Reset</button>
+            </div>
+          </header>
+
+          <div class="roster-bar">
+            <span class="mono" data-results-count>Reading the roster…</span>
+            <span class="sync mono" data-sync hidden><span class="sync-dot" aria-hidden="true"></span> Syncing</span>
+          </div>
+
+          <div class="roster-table-wrap">
+            <table class="roster-table">
+              <caption class="sr-only">Registered GDGC MSIT members, newest first</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Member</th>
+                  <th scope="col">Member ID</th>
+                  <th scope="col">Branch</th>
+                  <th scope="col">Year</th>
+                  <th scope="col">Track</th>
+                  <th scope="col">Joined</th>
+                  <th scope="col"><span class="sr-only">Open profile</span></th>
+                </tr>
+              </thead>
+              <tbody data-roster-body></tbody>
+            </table>
+
+            <div class="roster-empty" data-empty hidden>
+              <span class="roster-empty-mark mono">Empty roster</span>
+              <h3 data-empty-title>No members to show yet.</h3>
+              <p data-empty-text>As soon as someone registers through the site, they will appear here.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-empty-reset hidden>Clear the filters</button>
+            </div>
+
+            <div class="roster-error" data-roster-error hidden>
+              <span class="roster-empty-mark mono">Connection</span>
+              <h3>The roster didn’t load.</h3>
+              <p data-roster-error-text>Something went wrong while reading the member list.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-retry>Try again</button>
+            </div>
+          </div>
+
+          <footer class="roster-foot">
+            <div class="roster-limit">
+              <label class="mono" for="roster-limit">Rows</label>
+              <select id="roster-limit" class="admin-select admin-select--sm" data-limit>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+              <span class="mono" data-results-range>—</span>
+            </div>
+            <nav class="pager" aria-label="Roster pages" data-pager></nav>
+          </footer>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="admin-foot">
+    <div class="wrap admin-foot-inner">
+      <p>GDGC MSIT organizer console. Member data stays in the chapter’s local database.</p>
+      <p class="mono"><a href="/">gdgcmsit → home</a> · Season 2025—26</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================== MEMBER PROFILE -->
+  <dialog class="member-dialog" data-member-dialog aria-labelledby="member-dialog-title">
+    <article class="member-sheet">
+      <div class="member-strip" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button class="member-close" type="button" data-close-dialog aria-label="Close member profile">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"></path></svg>
+      </button>
+
+      <header class="member-head">
+        <div class="member-avatar" data-member-initials aria-hidden="true">—</div>
+        <div class="member-head-text">
+          <p class="mono">Registration / Season 2025—26</p>
+          <h2 id="member-dialog-title" data-member-name>Member</h2>
+          <p class="member-track" data-member-track>—</p>
+        </div>
+      </header>
+
+      <dl class="member-grid">
+        <div class="member-cell--wide">
+          <dt class="mono">Email</dt>
+          <dd><a class="member-email-link" data-member-email href="#">—</a></dd>
+        </div>
+        <div>
+          <dt class="mono">Member ID</dt>
+          <dd class="member-mono" data-member-id>—</dd>
+        </div>
+        <div>
+          <dt class="mono">Branch</dt>
+          <dd data-member-branch>—</dd>
+        </div>
+        <div>
+          <dt class="mono">Year</dt>
+          <dd data-member-year>—</dd>
+        </div>
+        <div>
+          <dt class="mono">Joined</dt>
+          <dd data-member-joined>—</dd>
+        </div>
+        <div class="member-cell--wide" data-github-row hidden>
+          <dt class="mono">GitHub / portfolio</dt>
+          <dd><a class="text-link member-github" data-member-github target="_blank" rel="noopener nofollow">—</a></dd>
+        </div>
+      </dl>
+
+      <div class="member-motivation">
+        <p class="mono">Why they joined</p>
+        <blockquote data-member-motivation>—</blockquote>
+      </div>
+
+      <footer class="member-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-copy-email>Copy email</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-close-dialog>Close</button>
+      </footer>
+    </article>
+  </dialog>
+
+  <div class="toast" data-toast role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/admin.js?v=1" defer></script>
+</body>
+</html>

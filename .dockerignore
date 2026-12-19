@@ -1,0 +1,13 @@
+data/
+.git/
+.gitignore
+.dockerignore
+.vercel
+node_modules/
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env
+.env.*
+README.md

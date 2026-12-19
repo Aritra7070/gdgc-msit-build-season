@@ -1,0 +1,20 @@
+# Dependencies (the project has none, kept for safety)
+node_modules/
+
+# Local SQLite database — created automatically on first boot
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Tooling / OS
+.vercel
+.DS_Store
+Thumbs.db
+*.log
