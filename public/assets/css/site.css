@@ -169,6 +169,7 @@ html:not([data-theme="dark"]).has-inverted-head .scroll-progress span {
 }
 .member-card-photo {
   overflow: hidden;
+  background: #12130e;
 }
 .member-card--main img {
   filter: saturate(1.02);

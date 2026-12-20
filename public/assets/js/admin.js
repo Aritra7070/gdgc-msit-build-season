@@ -172,6 +172,33 @@
     loadedOnce: false,
     memberSeq: 0,
     overviewSeq: 0,
+    /* organizer tabs + events */
+    tab: "roster",
+    events: [],
+    eventsLoaded: false,
+    eventsLoading: false,
+    eventsError: null,
+    google: { sheetsConfigured: false, serviceAccountEmail: null },
+    eventSeq: 0,
+    currentEventId: null,
+    eventDetailOpen: false,
+    eventFormMode: "create",
+    editingEventId: null,
+    sheetInputFor: null,
+    csvFile: null,
+    csvText: "",
+    csvName: "",
+    currentReg: null,
+    regs: {
+      seq: 0,
+      page: 1,
+      limit: 25,
+      total: 0,
+      pages: 1,
+      q: "",
+      items: [],
+      loadedOnce: false,
+    },
   };
 
   /* ---------------------------------------------------------- view switching */
@@ -203,14 +230,18 @@
     setText("[data-admin-initials]", initials(user.name || "Organizer Console"));
     document.title = "Organizer console — GDGC MSIT";
     resetRosterUI();
+    resetEventsUI();
     finishBoot();
     loadDashboard();
+    setTab(window.location.hash === "#events" ? "events" : "roster", false);
   }
 
   function handleAuthFailure(err) {
     if (!err || err.status !== 401 || state.view !== "app") return false;
     resetLoginForm();
     resetRosterUI();
+    resetEventsUI();
+    setTab("roster", false);
     showLogin("Your session has ended. Sign in again to continue.");
     toast("Session ended. Sign in again.", "error");
     return true;
@@ -343,6 +374,8 @@
           btn.disabled = false;
           resetLoginForm();
           resetRosterUI();
+          resetEventsUI();
+          setTab("roster", false, true);
           showLogin();
           toast("Signed out.");
         });
@@ -407,6 +440,8 @@
     paintTrackBars(trackRows, total);
     paintYears(yearRows);
     paintBranches(branchRows);
+    var memberCountEl = $("[data-tab-count-members]");
+    if (memberCountEl) memberCountEl.textContent = fmtNumber(total);
   }
 
   function paintTrackBars(rows, total) {
@@ -853,6 +888,8 @@
   function resetRosterUI() {
     state.memberSeq += 1;
     state.overviewSeq += 1;
+    var memberCountEl = $("[data-tab-count-members]");
+    if (memberCountEl) memberCountEl.textContent = "—";
     state.members = [];
     state.total = 0;
     state.page = 1;
@@ -989,6 +1026,1222 @@
         fallbackCopy();
       }
     });
+  }
+
+  /* ========================================================== console tabs */
+  var tabButtons = $$("[data-admin-tab]");
+  var tabPanels = $$("[data-tab-panel]");
+
+  function setTab(tab, updateHash, clearHash) {
+    tab = tab === "events" ? "events" : "roster";
+    state.tab = tab;
+    tabButtons.forEach(function (btn) {
+      var active = btn.getAttribute("data-admin-tab") === tab;
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.setAttribute("tabindex", active ? "0" : "-1");
+    });
+    tabPanels.forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-tab-panel") !== tab;
+    });
+    if (clearHash) {
+      try {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      } catch (e) {
+        /* ignore */
+      }
+    } else if (updateHash) {
+      var nextUrl = window.location.pathname + window.location.search + (tab === "events" ? "#events" : "");
+      try {
+        window.history.replaceState(null, "", nextUrl);
+      } catch (e) {
+        /* ignore */
+      }
+    }
+    if (tab === "events" && !state.eventsLoaded && !state.eventsLoading) loadEvents();
+  }
+
+  tabButtons.forEach(function (btn, idx) {
+    btn.addEventListener("click", function () {
+      setTab(btn.getAttribute("data-admin-tab"), true);
+      window.scrollTo(0, 0);
+    });
+    btn.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      var next = tabButtons[(idx + (event.key === "ArrowRight" ? 1 : tabButtons.length - 1)) % tabButtons.length];
+      setTab(next.getAttribute("data-admin-tab"), true);
+      next.focus();
+    });
+  });
+
+  /* ========================================================== events */
+  var eventsIndex = $("[data-events-index]");
+  var eventsList = $("[data-events-list]");
+  var eventsEmpty = $("[data-events-empty]");
+  var eventsEmptyNewBtn = $("[data-event-empty-new]");
+  var eventsError = $("[data-events-error]");
+  var eventsCountLabel = $("[data-events-count-label]");
+  var eventsRefreshBtn = $("[data-events-refresh]");
+  var eventsRetryBtn = $("[data-events-retry]");
+  var eventNewBtn = $("[data-event-new]");
+  var eventDetail = $("[data-event-detail]");
+  var eventBackBtn = $("[data-event-back]");
+  var eventEditBtn = $("[data-event-edit]");
+  var eventDeleteBtn = $("[data-event-delete]");
+  var eventDetailMeta = $("[data-event-meta]");
+  var eventDetailDesc = $("[data-event-desc]");
+  var eventFormLink = $("[data-event-form-link]");
+
+  var sheetTool = $("[data-sheet-tool]");
+  var sheetStatus = $("[data-sheet-status]");
+  var sheetConnected = $("[data-sheet-connected]");
+  var sheetLink = $("[data-sheet-link]");
+  var sheetSyncBtn = $("[data-sheet-sync]");
+  var sheetForm = $("[data-sheet-form]");
+  var sheetUrlInput = $("[data-sheet-url]");
+  var sheetSaveBtn = $("[data-sheet-save]");
+  var sheetError = $("[data-sheet-error]");
+  var sheetHint = $("[data-sheet-hint]");
+
+  var csvFileInput = $("[data-csv-file]");
+  var csvChooseBtn = $("[data-csv-choose]");
+  var csvFileName = $("[data-csv-filename]");
+  var csvImportBtn = $("[data-csv-import]");
+  var csvError = $("[data-csv-error]");
+
+  var regPanel = $("[data-reg-panel]");
+  var regSearchInput = $("[data-reg-search]");
+  var regResetBtn = $("[data-reg-reset]");
+  var regExportLink = $("[data-reg-export]");
+  var regCount = $("[data-reg-count]");
+  var regSync = $("[data-reg-sync]");
+  var regBody = $("[data-reg-body]");
+  var regEmpty = $("[data-reg-empty]");
+  var regEmptyTitle = $("[data-reg-empty-title]");
+  var regEmptyText = $("[data-reg-empty-text]");
+  var regEmptyReset = $("[data-reg-empty-reset]");
+  var regError = $("[data-reg-error]");
+  var regErrorText = $("[data-reg-error-text]");
+  var regRetryBtn = $("[data-reg-retry]");
+  var regLimitSelect = $("[data-reg-limit]");
+  var regRange = $("[data-reg-range]");
+  var regPager = $("[data-reg-pager]");
+
+  var eventDialog = $("[data-event-dialog]");
+  var eventForm = $("[data-event-form]");
+  var eventDialogKicker = $("[data-event-dialog-kicker]");
+  var eventDialogTitle = $("[data-event-dialog-title]");
+  var eventSaveLabel = $("[data-event-save-label]");
+  var eventFormError = $("[data-event-form-error]");
+  var eventSaveBtn = $("[data-event-save]");
+  var deleteDialog = $("[data-event-delete-dialog]");
+  var deleteConfirmBtn = $("[data-event-delete-confirm]");
+  var regDialog = $("[data-reg-dialog]");
+  var regCopyBtn = $("[data-reg-copy-email]");
+
+  var EVENT_FIELD_NAMES = ["title", "date", "time", "venue", "status", "formUrl", "sheetUrl", "description"];
+  var EVENT_STATUS_LABELS = { open: "Registration open", closed: "Registration closed", draft: "Draft" };
+  var regSearchTimer = null;
+
+  function statusLabel(status) {
+    return EVENT_STATUS_LABELS[status] || "Draft";
+  }
+  function statusClass(status) {
+    return EVENT_STATUS_LABELS[status] ? status : "draft";
+  }
+  function fmtEventDate(date) {
+    if (!date) return "";
+    var d = new Date(date + "T00:00:00");
+    if (isNaN(d.getTime())) return String(date);
+    return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+  function fmtEventTime(time) {
+    var m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(time || ""));
+    if (!m) return "";
+    var h = Number(m[1]);
+    var suffix = h >= 12 ? "pm" : "am";
+    var h12 = h % 12 || 12;
+    return h12 + ":" + m[2] + " " + suffix;
+  }
+  function eventWhenText(ev) {
+    return [fmtEventDate(ev.date), fmtEventTime(ev.time)].filter(Boolean).join(" · ");
+  }
+  function sourceLabel(source) {
+    if (source === "sheet") return "Google Sheet";
+    if (source === "csv") return "CSV";
+    return source ? String(source) : "Import";
+  }
+  function fmtRegWhen(reg) {
+    var raw = String((reg && reg.registeredAt) || "");
+    if (!raw) return "Time not captured";
+    if (/^\d{4}-\d{2}-\d{2}T/.test(raw)) return fmtDate(raw, true);
+    return raw;
+  }
+  function regWhenIsRaw(reg) {
+    return Boolean(reg && reg.registeredAt) && !/^\d{4}-\d{2}-\d{2}T/.test(String(reg.registeredAt));
+  }
+  function isHttpUrl(value) {
+    try {
+      var u = new URL(value);
+      return /^https?:$/.test(u.protocol);
+    } catch (e) {
+      return false;
+    }
+  }
+  function eventById(id) {
+    for (var i = 0; i < state.events.length; i += 1) {
+      if (state.events[i].id === id) return state.events[i];
+    }
+    return null;
+  }
+  function updateEventLocal(ev) {
+    if (!ev || !ev.id) return;
+    var found = false;
+    for (var i = 0; i < state.events.length; i += 1) {
+      if (state.events[i].id === ev.id) {
+        state.events[i] = ev;
+        found = true;
+        break;
+      }
+    }
+    if (!found) state.events.unshift(ev);
+    paintEvents();
+    if (state.eventDetailOpen) paintEventDetail();
+  }
+  function copyText(text, done, failed) {
+    function fallback() {
+      try {
+        var helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.className = "sr-only";
+        document.body.appendChild(helper);
+        helper.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(helper);
+        if (ok) done();
+        else failed();
+      } catch (e) {
+        failed();
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------------------------------------------------------- events list */
+  function buildEventCard(ev, idx) {
+    var card = make("article", "event-card accent-" + (idx % 4));
+    card.setAttribute("data-event-id", ev.id);
+
+    var top = make("div", "event-card-top");
+    top.appendChild(make("span", "status-pill status-pill--" + statusClass(ev.status), statusLabel(ev.status)));
+    top.appendChild(make("span", "event-card-when mono", ev.date ? fmtEventDate(ev.date) : "Date TBD"));
+    card.appendChild(top);
+
+    card.appendChild(make("h3", "", ev.title || "Untitled event"));
+
+    var meta = make("div", "event-card-meta");
+    var metaBits = [];
+    if (ev.time) metaBits.push(fmtEventTime(ev.time));
+    if (ev.venue) metaBits.push(ev.venue);
+    if (!metaBits.length) metaBits.push(ev.formUrl ? "Google Form linked" : "Google Form not linked yet");
+    metaBits.forEach(function (bit) { meta.appendChild(make("span", "", bit)); });
+    card.appendChild(meta);
+
+    card.appendChild(make("p", "event-card-desc" + (ev.description ? "" : " is-empty"), ev.description || "No description added yet."));
+
+    var foot = make("div", "event-card-foot");
+    var count = make("div", "event-card-count");
+    count.appendChild(make("strong", "", fmtNumber(ev.registrationCount || 0)));
+    count.appendChild(make("span", "", ev.registrationCount === 1 ? "registration" : "registrations"));
+    foot.appendChild(count);
+
+    var links = make("div", "event-card-links");
+    if (ev.formUrl && isHttpUrl(ev.formUrl)) {
+      var formLink = make("a", "btn btn-ghost btn-sm", "Form ↗");
+      formLink.href = ev.formUrl;
+      formLink.target = "_blank";
+      formLink.rel = "noopener";
+      formLink.addEventListener("click", function (event) { event.stopPropagation(); });
+      links.appendChild(formLink);
+    }
+    var openBtn = make("button", "btn btn-primary btn-sm event-open", "Registrations →");
+    openBtn.type = "button";
+    openBtn.setAttribute("aria-label", "Open registrations for " + (ev.title || "event"));
+    openBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      openEvent(ev.id);
+    });
+    links.appendChild(openBtn);
+    foot.appendChild(links);
+    card.appendChild(foot);
+
+    card.addEventListener("click", function (event) {
+      if (event.target.closest("a, button")) return;
+      var selection = window.getSelection ? String(window.getSelection()) : "";
+      if (selection) return;
+      openEvent(ev.id);
+    });
+    return card;
+  }
+
+  function paintEvents() {
+    if (!eventsList) return;
+    var evCountEl = $("[data-tab-count-events]");
+    if (evCountEl) evCountEl.textContent = fmtNumber(state.events.length);
+    if (eventsCountLabel) {
+      eventsCountLabel.textContent = state.events.length === 1 ? "1 event" : fmtNumber(state.events.length) + " events";
+    }
+    eventsError.hidden = true;
+    eventsList.textContent = "";
+    if (!state.events.length) {
+      eventsEmpty.hidden = false;
+      eventsList.hidden = true;
+      return;
+    }
+    eventsEmpty.hidden = true;
+    eventsList.hidden = false;
+    var fragment = document.createDocumentFragment();
+    state.events.forEach(function (ev, idx) { fragment.appendChild(buildEventCard(ev, idx)); });
+    eventsList.appendChild(fragment);
+  }
+
+  function paintEventsError(message) {
+    if (eventsList) {
+      eventsList.textContent = "";
+      eventsList.hidden = true;
+    }
+    if (eventsEmpty) eventsEmpty.hidden = true;
+    if (eventsError) eventsError.hidden = false;
+    setText("[data-events-error-text]", message || "Something went wrong while reading the events list.");
+    if (eventsCountLabel) eventsCountLabel.textContent = "Events unavailable";
+  }
+
+  function loadEvents() {
+    var seq = ++state.eventSeq;
+    state.eventsLoading = true;
+    state.eventsError = null;
+    if (eventsIndex) eventsIndex.setAttribute("aria-busy", "true");
+    if (!state.eventsLoaded && eventsCountLabel) eventsCountLabel.textContent = "Reading events…";
+    return api("/api/admin/events")
+      .then(function (data) {
+        if (seq !== state.eventSeq) return false;
+        state.events = Array.isArray(data.events) ? data.events : [];
+        state.google = data.google && typeof data.google === "object" ? data.google : { sheetsConfigured: false, serviceAccountEmail: null };
+        state.eventsLoaded = true;
+        state.eventsLoading = false;
+        if (eventsIndex) eventsIndex.setAttribute("aria-busy", "false");
+        if (state.eventDetailOpen) {
+          var current = eventById(state.currentEventId);
+          if (current) {
+            paintEventDetail();
+            paintSheetTool();
+          } else {
+            closeEventDetail();
+          }
+        }
+        paintEvents();
+        return true;
+      })
+      .catch(function (err) {
+        if (seq !== state.eventSeq) return false;
+        state.eventsLoading = false;
+        if (eventsIndex) eventsIndex.setAttribute("aria-busy", "false");
+        if (handleAuthFailure(err)) return false;
+        state.eventsError = err.message || "Something went wrong while reading the events list.";
+        paintEventsError(state.eventsError);
+        return false;
+      });
+  }
+
+  /* ---------------------------------------------------------- event detail */
+  function openEvent(id) {
+    var ev = eventById(id);
+    if (!ev || !eventDetail || !eventsIndex) return;
+    state.currentEventId = id;
+    state.eventDetailOpen = true;
+    state.sheetInputFor = null;
+    eventsIndex.hidden = true;
+    eventDetail.hidden = false;
+    resetRegsState();
+    resetCsvPicker();
+    paintEventDetail();
+    paintSheetTool();
+    var bar = $(".admin-tabs-bar");
+    if (bar) bar.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+    loadRegs();
+  }
+
+  function closeEventDetail() {
+    if (!eventDetail || !eventsIndex) return;
+    state.eventDetailOpen = false;
+    state.currentEventId = null;
+    state.regs.seq += 1;
+    resetCsvPicker();
+    eventDetail.hidden = true;
+    eventsIndex.hidden = false;
+    paintEvents();
+  }
+
+  function paintEventDetail() {
+    var ev = eventById(state.currentEventId);
+    if (!ev) return;
+    var statusEl = $("[data-event-status]");
+    statusEl.className = "status-pill status-pill--" + statusClass(ev.status);
+    statusEl.textContent = statusLabel(ev.status);
+    $("[data-event-when]").textContent = eventWhenText(ev) || "Date to be announced";
+    $("[data-event-title]").textContent = ev.title || "Untitled event";
+
+    if (eventDetailMeta) {
+      eventDetailMeta.textContent = "";
+      var bits = [];
+      if (ev.venue) bits.push(ev.venue);
+      bits.push(ev.formUrl ? "Google Form linked" : "No Google Form link yet");
+      if (ev.lastSyncedAt) {
+        bits.push("Last sync " + fmtDate(ev.lastSyncedAt, true) + (ev.lastSyncNote ? " · " + ev.lastSyncNote : ""));
+      } else {
+        bits.push("No responses imported yet");
+      }
+      bits.forEach(function (bit) { eventDetailMeta.appendChild(make("span", "", bit)); });
+    }
+
+    if (eventDetailDesc) {
+      if (ev.description) {
+        eventDetailDesc.textContent = ev.description;
+        eventDetailDesc.hidden = false;
+      } else {
+        eventDetailDesc.textContent = "";
+        eventDetailDesc.hidden = true;
+      }
+    }
+
+    if (eventFormLink) {
+      if (ev.formUrl && isHttpUrl(ev.formUrl)) {
+        eventFormLink.href = ev.formUrl;
+        eventFormLink.hidden = false;
+      } else {
+        eventFormLink.hidden = true;
+        eventFormLink.removeAttribute("href");
+      }
+    }
+
+    if (regExportLink) {
+      regExportLink.href = "/api/admin/events/" + encodeURIComponent(ev.id) + "/export.csv";
+    }
+  }
+
+  /* ---------------------------------------------------------- Sheet sync tool */
+  function showSheetError(message) {
+    if (!sheetError) return;
+    sheetError.textContent = message || "";
+    sheetError.hidden = !message;
+  }
+  function hideSheetError() {
+    showSheetError("");
+  }
+  function setSheetSyncBusy(on) {
+    if (!sheetSyncBtn) return;
+    sheetSyncBtn.disabled = on;
+    sheetSyncBtn.textContent = on ? "Syncing…" : "Sync now";
+  }
+  function setSheetSaveBusy(on) {
+    if (!sheetSaveBtn) return;
+    var configured = Boolean(state.google && state.google.sheetsConfigured);
+    if (on) {
+      sheetSaveBtn.disabled = true;
+      sheetSaveBtn.textContent = configured ? "Syncing…" : "Saving…";
+    } else {
+      sheetSaveBtn.disabled = false;
+      var ev = eventById(state.currentEventId);
+      var hasSheet = Boolean(ev && ev.sheetUrl);
+      sheetSaveBtn.textContent = configured
+        ? (hasSheet ? "Update & sync" : "Save & sync")
+        : (hasSheet ? "Update sheet link" : "Save sheet link");
+    }
+  }
+
+  function paintSheetTool() {
+    var ev = eventById(state.currentEventId);
+    if (!ev || !sheetTool) return;
+    var configured = Boolean(state.google && state.google.sheetsConfigured);
+    var email = state.google && state.google.serviceAccountEmail;
+    var hasSheet = Boolean(ev.sheetUrl);
+
+    sheetStatus.textContent = configured ? "Live sync ready" : "CSV only";
+    sheetStatus.className = "status-chip mono " + (configured ? "status-chip--on" : "status-chip--off");
+
+    sheetConnected.hidden = !hasSheet;
+    if (hasSheet) {
+      sheetLink.href = ev.sheetUrl;
+      sheetLink.textContent = "Open response Sheet ↗";
+    } else {
+      sheetLink.removeAttribute("href");
+    }
+    sheetSyncBtn.hidden = !(hasSheet && configured);
+
+    if (state.sheetInputFor !== ev.id || document.activeElement !== sheetUrlInput) {
+      sheetUrlInput.value = ev.sheetUrl || "";
+      state.sheetInputFor = ev.id;
+    }
+
+    if (!configured) sheetSaveBtn.textContent = hasSheet ? "Update sheet link" : "Save sheet link";
+    else sheetSaveBtn.textContent = hasSheet ? "Update & sync" : "Save & sync";
+
+    sheetHint.hidden = false;
+    if (configured) {
+      sheetHint.textContent =
+        "Share the response Sheet with " +
+        (email || "the service account") +
+        " as Viewer, and enable the Google Sheets API in the Google Cloud project. New responses arrive when you press Sync now.";
+    } else {
+      sheetHint.textContent =
+        "Live Sheet sync is not configured on this server. CSV import works with no setup." +
+        (email ? " Service account: " + email + "." : " Add a Google service account on the server to enable Sheet sync.");
+    }
+    hideSheetError();
+  }
+
+  function syncCurrentEvent() {
+    var id = state.currentEventId;
+    if (!id) return Promise.resolve();
+    hideSheetError();
+    setSheetSyncBusy(true);
+    return api("/api/admin/events/" + encodeURIComponent(id) + "/sync-sheet", { method: "POST", body: {} })
+      .then(function (data) {
+        var message;
+        if (!data.total) message = "The Sheet has no response rows yet.";
+        else if (!data.added) message = "Already up to date — no new registrations.";
+        else message = "Synced " + fmtNumber(data.added) + " new " + (data.added === 1 ? "registration" : "registrations") + (data.skipped ? " · " + fmtNumber(data.skipped) + " already existed" : "") + ".";
+        toast(message);
+        return loadEvents().then(function () { return loadRegs(); });
+      })
+      .catch(function (err) {
+        if (handleAuthFailure(err)) return;
+        var message = err.message || "Could not read the Google Sheet.";
+        showSheetError(message);
+        toast(message, "error");
+      })
+      .finally(function () {
+        setSheetSyncBusy(false);
+      });
+  }
+
+  if (sheetUrlInput) {
+    sheetUrlInput.addEventListener("input", hideSheetError);
+  }
+  if (sheetForm) {
+    sheetForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      hideSheetError();
+      var id = state.currentEventId;
+      if (!id) return;
+      var value = sheetUrlInput.value.trim();
+      if (!value) {
+        showSheetError("Paste the Google Sheet link first.");
+        sheetUrlInput.focus();
+        return;
+      }
+      if (!/\/spreadsheets\/d\/[a-zA-Z0-9-_]+/.test(value) && !/^[a-zA-Z0-9-_]{20,}$/.test(value)) {
+        showSheetError("Paste the full Google Sheets link (docs.google.com/spreadsheets/d/…).");
+        sheetUrlInput.focus();
+        return;
+      }
+      setSheetSaveBusy(true);
+      api("/api/admin/events/" + encodeURIComponent(id), { method: "PATCH", body: { sheetUrl: value } })
+        .then(function (data) {
+          state.sheetInputFor = null;
+          updateEventLocal(data.event);
+          paintSheetTool();
+          if (!state.google || !state.google.sheetsConfigured) {
+            toast("Sheet link saved. Live sync is not configured here — use CSV import.");
+            return null;
+          }
+          return syncCurrentEvent();
+        })
+        .catch(function (err) {
+          if (handleAuthFailure(err)) return;
+          var message = (err.fields && err.fields.sheetUrl) || err.message || "Could not save the Sheet link.";
+          showSheetError(message);
+          toast(message, "error");
+        })
+        .finally(function () {
+          setSheetSaveBusy(false);
+        });
+    });
+  }
+  if (sheetSyncBtn) {
+    sheetSyncBtn.addEventListener("click", function () {
+      syncCurrentEvent();
+    });
+  }
+
+  /* ---------------------------------------------------------- CSV import tool */
+  function showCsvError(message) {
+    if (!csvError) return;
+    csvError.textContent = message || "";
+    csvError.hidden = !message;
+  }
+  function hideCsvError() {
+    showCsvError("");
+  }
+  function resetCsvPicker() {
+    state.csvFile = null;
+    state.csvText = "";
+    state.csvName = "";
+    if (csvFileInput) csvFileInput.value = "";
+    if (csvFileName) csvFileName.textContent = "No file chosen";
+    if (csvImportBtn) {
+      csvImportBtn.disabled = true;
+      csvImportBtn.textContent = "Import CSV";
+    }
+    hideCsvError();
+  }
+  if (csvChooseBtn && csvFileInput) {
+    csvChooseBtn.addEventListener("click", function () {
+      csvFileInput.click();
+    });
+  }
+  if (csvFileInput) {
+    csvFileInput.addEventListener("change", function () {
+      hideCsvError();
+      state.csvFile = null;
+      state.csvText = "";
+      state.csvName = "";
+      csvImportBtn.disabled = true;
+      var file = csvFileInput.files && csvFileInput.files[0];
+      if (!file) {
+        csvFileName.textContent = "No file chosen";
+        return;
+      }
+      state.csvName = file.name || "responses.csv";
+      csvFileName.textContent = state.csvName;
+      if (file.size > 1500 * 1000) {
+        showCsvError("That CSV is larger than 1.5 MB. Split it or remove extra columns.");
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var text = String(reader.result || "");
+        if (!text.trim()) {
+          showCsvError("That CSV file is empty.");
+          return;
+        }
+        state.csvFile = file;
+        state.csvText = text;
+        csvImportBtn.disabled = false;
+      };
+      reader.onerror = function () {
+        showCsvError("Could not read that file. Try choosing it again.");
+      };
+      reader.readAsText(file);
+    });
+  }
+  if (csvImportBtn) {
+    csvImportBtn.addEventListener("click", function () {
+      var id = state.currentEventId;
+      if (!id || !state.csvText) return;
+      hideCsvError();
+      csvImportBtn.disabled = true;
+      csvImportBtn.textContent = "Importing…";
+      api("/api/admin/events/" + encodeURIComponent(id) + "/import-csv", { method: "POST", body: { csv: state.csvText } })
+        .then(function (data) {
+          var message;
+          if (!data.added) message = "Already up to date — no new registrations.";
+          else message = "Imported " + fmtNumber(data.added) + " new " + (data.added === 1 ? "registration" : "registrations") + (data.skipped ? " · " + fmtNumber(data.skipped) + " already existed" : "") + ".";
+          toast(message);
+          resetCsvPicker();
+          return loadEvents().then(function () { return loadRegs(); });
+        })
+        .catch(function (err) {
+          if (handleAuthFailure(err)) return;
+          var message = (err.fields && err.fields.csv) || err.message || "Could not import that CSV.";
+          showCsvError(message);
+          toast(message, "error");
+          csvImportBtn.disabled = false;
+          csvImportBtn.textContent = "Import CSV";
+        });
+    });
+  }
+
+  /* ---------------------------------------------------------- registrations list */
+  function setRegLoading(on) {
+    if (!regPanel) return;
+    regPanel.classList.toggle("is-loading", on);
+    regPanel.setAttribute("aria-busy", on ? "true" : "false");
+    if (regSync) regSync.hidden = !on;
+  }
+  function resetRegsState() {
+    state.regs.seq += 1;
+    state.regs.page = 1;
+    state.regs.limit = 25;
+    state.regs.total = 0;
+    state.regs.pages = 1;
+    state.regs.q = "";
+    state.regs.items = [];
+    state.regs.loadedOnce = false;
+    window.clearTimeout(regSearchTimer);
+    if (regSearchInput) regSearchInput.value = "";
+    if (regLimitSelect) regLimitSelect.value = "25";
+    if (regBody) regBody.textContent = "";
+    if (regEmpty) regEmpty.hidden = true;
+    if (regError) regError.hidden = true;
+    if (regCount) regCount.textContent = "Reading registrations…";
+    if (regRange) regRange.textContent = "—";
+    if (regPager) regPager.textContent = "";
+    setRegLoading(false);
+  }
+
+  function loadRegs() {
+    var id = state.currentEventId;
+    if (!id) return Promise.resolve(false);
+    var seq = ++state.regs.seq;
+    setRegLoading(true);
+    var params = new URLSearchParams();
+    params.set("page", String(state.regs.page));
+    params.set("limit", String(state.regs.limit));
+    if (state.regs.q) params.set("q", state.regs.q);
+    return api("/api/admin/events/" + encodeURIComponent(id) + "/registrations?" + params.toString())
+      .then(function (data) {
+        if (seq !== state.regs.seq) return false;
+        state.regs.items = Array.isArray(data.registrations) ? data.registrations : [];
+        state.regs.total = Number(data.total) || 0;
+        state.regs.page = Number(data.page) || 1;
+        state.regs.pages = Math.max(1, Number(data.pages) || 1);
+        state.regs.limit = Number(data.limit) || state.regs.limit;
+        state.regs.loadedOnce = true;
+        if (regError) regError.hidden = true;
+        if (data.event) updateEventLocal(data.event);
+        renderRegs();
+        return true;
+      })
+      .catch(function (err) {
+        if (seq !== state.regs.seq) return false;
+        if (handleAuthFailure(err)) return false;
+        renderRegsError(err.message || "Something went wrong while reading the registration list.");
+        return false;
+      })
+      .finally(function () {
+        if (seq === state.regs.seq) setRegLoading(false);
+      });
+  }
+
+  function renderRegs() {
+    if (!regBody) return;
+    regBody.textContent = "";
+    var hasSearch = Boolean(state.regs.q);
+    if (!state.regs.items.length) {
+      regEmpty.hidden = false;
+      regError.hidden = true;
+      regEmptyTitle.textContent = hasSearch ? "No one matches that search." : "No registrations yet.";
+      regEmptyText.textContent = hasSearch
+        ? "Try a different name, email or answer — or clear the search to see everyone."
+        : "Sync the Google Sheet or import a CSV above and everyone who registered will land here.";
+      regEmptyReset.hidden = !hasSearch;
+      regCount.textContent = hasSearch ? "No matches" : "No registrations yet";
+      regRange.textContent = "0 registrations";
+      regPager.textContent = "";
+      return;
+    }
+    regEmpty.hidden = true;
+    regError.hidden = true;
+    var fragment = document.createDocumentFragment();
+    state.regs.items.forEach(function (reg) { fragment.appendChild(buildRegRow(reg)); });
+    regBody.appendChild(fragment);
+    var from = (state.regs.page - 1) * state.regs.limit + 1;
+    var to = Math.min(state.regs.total, from + state.regs.items.length - 1);
+    var noun = state.regs.total === 1 ? "registration" : "registrations";
+    regCount.textContent = fmtNumber(state.regs.total) + " " + noun + (hasSearch ? " · filtered" : "");
+    regRange.textContent = "Showing " + fmtNumber(from) + "–" + fmtNumber(to) + " of " + fmtNumber(state.regs.total);
+    renderRegPagination();
+  }
+
+  function buildRegRow(reg) {
+    var tr = make("tr", "reg-row");
+
+    var tdWho = make("td", "cell-member cell-registrant");
+    tdWho.setAttribute("data-label", "Registrant");
+    var line = make("div", "member-line");
+    var avatar = make("span", "roster-avatar", initials(reg.name || reg.email));
+    avatar.setAttribute("aria-hidden", "true");
+    var main = make("div", "member-main");
+    main.appendChild(make("strong", "", reg.name || "Registrant"));
+    main.appendChild(make("span", "", reg.email || "No email in response"));
+    line.appendChild(avatar);
+    line.appendChild(main);
+    tdWho.appendChild(line);
+
+    var tdWhen = make("td", "cell-registered");
+    tdWhen.setAttribute("data-label", "Registered");
+    tdWhen.appendChild(make("span", "reg-when" + (regWhenIsRaw(reg) ? " reg-when--raw" : ""), fmtRegWhen(reg)));
+
+    var tdSource = make("td", "cell-source");
+    tdSource.setAttribute("data-label", "Source");
+    tdSource.appendChild(make("span", "reg-source-pill", sourceLabel(reg.source)));
+
+    var tdAction = make("td", "cell-actions");
+    var openBtn = make("button", "row-open");
+    openBtn.type = "button";
+    openBtn.setAttribute("aria-label", "Open registration for " + (reg.name || "registrant"));
+    openBtn.appendChild(svgIcon(["M7 4h9v9", "M16 4 5 15"], 15));
+    openBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      openReg(reg);
+    });
+    tdAction.appendChild(openBtn);
+
+    [tdWho, tdWhen, tdSource, tdAction].forEach(function (td) { tr.appendChild(td); });
+    tr.addEventListener("click", function (event) {
+      if (event.target.closest("a, button")) return;
+      var selection = window.getSelection ? String(window.getSelection()) : "";
+      if (selection) return;
+      openReg(reg);
+    });
+    return tr;
+  }
+
+  function renderRegsError(message) {
+    regEmpty.hidden = true;
+    regError.hidden = false;
+    regBody.textContent = "";
+    regErrorText.textContent = message || "Something went wrong while reading the registration list.";
+    regCount.textContent = "Registrations unavailable";
+    regRange.textContent = "—";
+    regPager.textContent = "";
+  }
+
+  function renderRegPagination() {
+    regPager.textContent = "";
+    if (state.regs.pages <= 1) return;
+
+    var prev = make("button", "pager-step", "← Prev");
+    prev.type = "button";
+    prev.setAttribute("aria-label", "Previous page");
+    prev.disabled = state.regs.page <= 1;
+    prev.addEventListener("click", function () { goToRegPage(state.regs.page - 1); });
+    regPager.appendChild(prev);
+
+    pageTokens(state.regs.page, state.regs.pages).forEach(function (token) {
+      if (token === "…") {
+        var dots = make("span", "pager-ellipsis", "…");
+        dots.setAttribute("aria-hidden", "true");
+        regPager.appendChild(dots);
+        return;
+      }
+      var btn = make("button", "", String(token));
+      btn.type = "button";
+      btn.setAttribute("aria-label", "Page " + token + " of " + state.regs.pages);
+      if (token === state.regs.page) {
+        btn.setAttribute("aria-current", "page");
+      } else {
+        btn.addEventListener("click", function () { goToRegPage(token); });
+      }
+      regPager.appendChild(btn);
+    });
+
+    var next = make("button", "pager-step", "Next →");
+    next.type = "button";
+    next.setAttribute("aria-label", "Next page");
+    next.disabled = state.regs.page >= state.regs.pages;
+    next.addEventListener("click", function () { goToRegPage(state.regs.page + 1); });
+    regPager.appendChild(next);
+  }
+
+  function goToRegPage(page) {
+    if (page < 1 || page > state.regs.pages || page === state.regs.page) return;
+    state.regs.page = page;
+    loadRegs();
+    if (regPanel) regPanel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+
+  function clearRegSearch(shouldLoad) {
+    window.clearTimeout(regSearchTimer);
+    state.regs.q = "";
+    state.regs.page = 1;
+    if (regSearchInput) regSearchInput.value = "";
+    if (shouldLoad) loadRegs();
+  }
+
+  function applyRegSearch() {
+    var value = regSearchInput.value.trim();
+    if (value === state.regs.q) return;
+    state.regs.q = value;
+    state.regs.page = 1;
+    loadRegs();
+  }
+
+  if (regSearchInput) {
+    regSearchInput.addEventListener("input", function () {
+      window.clearTimeout(regSearchTimer);
+      regSearchTimer = window.setTimeout(applyRegSearch, 280);
+    });
+    regSearchInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        window.clearTimeout(regSearchTimer);
+        applyRegSearch();
+      }
+    });
+  }
+  if (regResetBtn) {
+    regResetBtn.addEventListener("click", function () { clearRegSearch(true); });
+  }
+  if (regEmptyReset) {
+    regEmptyReset.addEventListener("click", function () { clearRegSearch(true); });
+  }
+  if (regLimitSelect) {
+    regLimitSelect.addEventListener("change", function () {
+      var next = Number(regLimitSelect.value);
+      state.regs.limit = next === 50 || next === 100 ? next : 25;
+      state.regs.page = 1;
+      loadRegs();
+    });
+  }
+  if (regRetryBtn) {
+    regRetryBtn.addEventListener("click", function () { loadRegs(); });
+  }
+
+  /* ---------------------------------------------------------- registration profile */
+  function openReg(reg) {
+    if (!reg || !regDialog) return;
+    state.currentReg = reg;
+    var ev = eventById(state.currentEventId);
+    setText("[data-reg-initials]", initials(reg.name || reg.email));
+    $("[data-reg-kicker]").textContent = "Event registration" + (ev && ev.title ? " / " + ev.title : "");
+    $("[data-reg-name]").textContent = reg.name || "Registrant";
+
+    var emailLink = $("[data-reg-email]", regDialog);
+    if (reg.email) {
+      emailLink.textContent = reg.email;
+      emailLink.href = "mailto:" + reg.email;
+    } else {
+      emailLink.textContent = "No email in response";
+      emailLink.removeAttribute("href");
+    }
+    $("[data-reg-when]").textContent = fmtRegWhen(reg);
+    $("[data-reg-source]").textContent = sourceLabel(reg.source);
+    $("[data-reg-event]").textContent = ev && ev.title ? ev.title : "—";
+
+    var host = $("[data-reg-answers]", regDialog);
+    host.textContent = "";
+    var answers = Array.isArray(reg.answers) ? reg.answers : [];
+    if (!answers.length) {
+      host.appendChild(make("p", "panel-empty", "No form answers were captured for this registration."));
+    } else {
+      answers.forEach(function (answer) {
+        var row = make("div", "reg-answer");
+        row.appendChild(make("dt", "", answer.label || "Question"));
+        var value = answer.value == null ? "" : String(answer.value);
+        row.appendChild(make("dd", value ? "" : "is-empty", value || "—"));
+        host.appendChild(row);
+      });
+    }
+    if (regCopyBtn) regCopyBtn.disabled = !reg.email;
+
+    if (typeof regDialog.showModal === "function") {
+      if (!regDialog.open) regDialog.showModal();
+    } else {
+      regDialog.setAttribute("open", "");
+    }
+    var closeBtn = $(".member-close", regDialog);
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeReg() {
+    if (!regDialog || !regDialog.open) return;
+    if (typeof regDialog.close === "function") regDialog.close();
+    else regDialog.removeAttribute("open");
+  }
+  if (regDialog) {
+    $$("[data-reg-close]", regDialog).forEach(function (btn) {
+      btn.addEventListener("click", closeReg);
+    });
+    regDialog.addEventListener("click", function (event) {
+      if (event.target === regDialog) closeReg();
+    });
+    regDialog.addEventListener("close", function () { state.currentReg = null; });
+  }
+  if (regCopyBtn) {
+    regCopyBtn.addEventListener("click", function () {
+      if (!state.currentReg || !state.currentReg.email) return;
+      var email = state.currentReg.email;
+      copyText(
+        email,
+        function () { toast("Copied " + email + " to the clipboard."); },
+        function () { toast("Couldn’t copy automatically — select the email address instead.", "error"); },
+      );
+    });
+  }
+
+  /* ---------------------------------------------------------- event editor dialog */
+  function clearEventFormState() {
+    if (!eventForm) return;
+    EVENT_FIELD_NAMES.forEach(function (name) { setEventFieldError(name, ""); });
+    if (eventFormError) {
+      eventFormError.textContent = "";
+      eventFormError.hidden = true;
+    }
+  }
+  function setEventFieldError(name, message) {
+    if (!eventForm) return;
+    var input = eventForm.elements[name];
+    var errorEl = eventForm.querySelector('[data-error-for="' + name + '"]');
+    if (errorEl) {
+      errorEl.textContent = message || "";
+      errorEl.hidden = !message;
+    }
+    if (input && input.closest) {
+      var wrap = input.closest(".field");
+      if (wrap) wrap.classList.toggle("has-error", Boolean(message));
+      if (message) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+  }
+  function showEventFormError(message) {
+    if (!eventFormError) return;
+    eventFormError.textContent = message || "";
+    eventFormError.hidden = !message;
+  }
+  function setEventSaving(on) {
+    if (!eventSaveBtn) return;
+    eventSaveBtn.disabled = on;
+    if (eventSaveLabel) {
+      if (on) eventSaveLabel.textContent = "Saving…";
+      else eventSaveLabel.textContent = state.eventFormMode === "edit" ? "Save changes" : "Create event";
+    }
+  }
+  function openEventDialog(mode, ev) {
+    if (!eventDialog || !eventForm) return;
+    state.eventFormMode = mode === "edit" && ev ? "edit" : "create";
+    state.editingEventId = state.eventFormMode === "edit" ? ev.id : null;
+    clearEventFormState();
+    eventForm.reset();
+    var data = ev || { title: "", date: "", time: "", venue: "", status: "open", formUrl: "", sheetUrl: "", description: "" };
+    EVENT_FIELD_NAMES.forEach(function (name) {
+      if (eventForm.elements[name]) eventForm.elements[name].value = data[name] || (name === "status" ? "open" : "");
+    });
+    eventDialogKicker.textContent = state.eventFormMode === "edit" ? "Event editor / Edit" : "Event editor / New";
+    eventDialogTitle.textContent = state.eventFormMode === "edit" ? "Edit event" : "Create an event";
+    if (eventSaveLabel) eventSaveLabel.textContent = state.eventFormMode === "edit" ? "Save changes" : "Create event";
+    setEventSaving(false);
+    if (typeof eventDialog.showModal === "function") {
+      if (!eventDialog.open) eventDialog.showModal();
+    } else {
+      eventDialog.setAttribute("open", "");
+    }
+    window.setTimeout(function () {
+      if (eventForm.elements.title) eventForm.elements.title.focus();
+    }, 50);
+  }
+  function closeEventDialog() {
+    if (!eventDialog || !eventDialog.open) return;
+    if (typeof eventDialog.close === "function") eventDialog.close();
+    else eventDialog.removeAttribute("open");
+  }
+  if (eventForm) {
+    EVENT_FIELD_NAMES.forEach(function (name) {
+      var el = eventForm.elements[name];
+      if (!el) return;
+      var handler = function () {
+        setEventFieldError(name, "");
+        showEventFormError("");
+      };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", handler);
+    });
+    eventForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearEventFormState();
+      var values = {
+        title: String(eventForm.elements.title.value || "").trim(),
+        date: String(eventForm.elements.date.value || "").trim(),
+        time: String(eventForm.elements.time.value || "").trim(),
+        venue: String(eventForm.elements.venue.value || "").trim(),
+        status: String(eventForm.elements.status.value || "open"),
+        formUrl: String(eventForm.elements.formUrl.value || "").trim(),
+        sheetUrl: String(eventForm.elements.sheetUrl.value || "").trim(),
+        description: String(eventForm.elements.description.value || "").trim(),
+      };
+      var localErrors = {};
+      if (values.title.length < 2 || values.title.length > 100) localErrors.title = "Give the event a title (2–100 characters).";
+      if (values.formUrl && !isHttpUrl(values.formUrl)) localErrors.formUrl = "Enter a full Google Form link starting with https://";
+      if (values.sheetUrl && !/\/spreadsheets\/d\/[a-zA-Z0-9-_]+/.test(values.sheetUrl) && !/^[a-zA-Z0-9-_]{20,}$/.test(values.sheetUrl)) {
+        localErrors.sheetUrl = "Paste the full Google Sheets link (docs.google.com/spreadsheets/d/…).";
+      }
+      var errorKeys = Object.keys(localErrors);
+      if (errorKeys.length) {
+        errorKeys.forEach(function (key) { setEventFieldError(key, localErrors[key]); });
+        var first = eventForm.elements[errorKeys[0]];
+        if (first) first.focus();
+        return;
+      }
+      setEventSaving(true);
+      var editing = state.eventFormMode === "edit" && state.editingEventId;
+      var request = editing
+        ? api("/api/admin/events/" + encodeURIComponent(state.editingEventId), { method: "PATCH", body: values })
+        : api("/api/admin/events", { method: "POST", body: values });
+      request
+        .then(function (data) {
+          var createdId = editing ? null : data.event && data.event.id;
+          closeEventDialog();
+          toast(editing ? "Event updated." : "Event created. Add its Sheet or CSV to pull registrations.");
+          return loadEvents().then(function () {
+            if (createdId) openEvent(createdId);
+          });
+        })
+        .catch(function (err) {
+          if (handleAuthFailure(err)) return;
+          if (err.fields) {
+            Object.keys(err.fields).forEach(function (key) {
+              if (EVENT_FIELD_NAMES.indexOf(key) >= 0) setEventFieldError(key, err.fields[key]);
+            });
+            var firstKey = Object.keys(err.fields)[0];
+            if (firstKey && eventForm.elements[firstKey]) eventForm.elements[firstKey].focus();
+          }
+          showEventFormError(err.message || "Could not save the event. Please try again.");
+        })
+        .finally(function () {
+          setEventSaving(false);
+        });
+    });
+  }
+  if (eventDialog) {
+    $$("[data-event-close], [data-event-cancel]", eventDialog).forEach(function (btn) {
+      btn.addEventListener("click", closeEventDialog);
+    });
+    eventDialog.addEventListener("click", function (event) {
+      if (event.target === eventDialog) closeEventDialog();
+    });
+  }
+
+  /* ---------------------------------------------------------- delete event dialog */
+  function openDeleteDialog() {
+    var ev = eventById(state.currentEventId);
+    if (!ev || !deleteDialog) return;
+    $("[data-delete-event-name]").textContent = ev.title || "this event";
+    $("[data-delete-event-count]").textContent = fmtNumber(ev.registrationCount || 0);
+    if (deleteConfirmBtn) {
+      deleteConfirmBtn.disabled = false;
+      deleteConfirmBtn.textContent = "Delete event";
+    }
+    if (typeof deleteDialog.showModal === "function") {
+      if (!deleteDialog.open) deleteDialog.showModal();
+    } else {
+      deleteDialog.setAttribute("open", "");
+    }
+    var keep = $("[data-event-delete-cancel]", deleteDialog);
+    if (keep) keep.focus();
+  }
+  function closeDeleteDialog() {
+    if (!deleteDialog || !deleteDialog.open) return;
+    if (typeof deleteDialog.close === "function") deleteDialog.close();
+    else deleteDialog.removeAttribute("open");
+  }
+  if (deleteDialog) {
+    $$("[data-event-delete-cancel]", deleteDialog).forEach(function (btn) {
+      btn.addEventListener("click", closeDeleteDialog);
+    });
+    deleteDialog.addEventListener("click", function (event) {
+      if (event.target === deleteDialog) closeDeleteDialog();
+    });
+    if (deleteConfirmBtn) {
+      deleteConfirmBtn.addEventListener("click", function () {
+        var id = state.currentEventId;
+        if (!id || deleteConfirmBtn.disabled) return;
+        deleteConfirmBtn.disabled = true;
+        deleteConfirmBtn.textContent = "Deleting…";
+        api("/api/admin/events/" + encodeURIComponent(id), { method: "DELETE" })
+          .then(function () {
+            closeDeleteDialog();
+            closeEventDetail();
+            toast("Event deleted.");
+            return loadEvents();
+          })
+          .catch(function (err) {
+            if (handleAuthFailure(err)) return;
+            toast(err.message || "Could not delete that event.", "error");
+            deleteConfirmBtn.disabled = false;
+            deleteConfirmBtn.textContent = "Delete event";
+          });
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------- events controls */
+  [eventNewBtn, eventsEmptyNewBtn].forEach(function (btn) {
+    if (btn) btn.addEventListener("click", function () { openEventDialog("create", null); });
+  });
+  if (eventsRefreshBtn) {
+    eventsRefreshBtn.addEventListener("click", function () {
+      if (eventsRefreshBtn.disabled) return;
+      eventsRefreshBtn.disabled = true;
+      eventsRefreshBtn.classList.add("btn-loading");
+      loadEvents().then(function (ok) {
+        if (ok) toast("Events are up to date.");
+      }).finally(function () {
+        eventsRefreshBtn.disabled = false;
+        eventsRefreshBtn.classList.remove("btn-loading");
+      });
+    });
+  }
+  if (eventsRetryBtn) {
+    eventsRetryBtn.addEventListener("click", function () { loadEvents(); });
+  }
+  if (eventBackBtn) {
+    eventBackBtn.addEventListener("click", closeEventDetail);
+  }
+  if (eventEditBtn) {
+    eventEditBtn.addEventListener("click", function () {
+      var ev = eventById(state.currentEventId);
+      if (ev) openEventDialog("edit", ev);
+    });
+  }
+  if (eventDeleteBtn) {
+    eventDeleteBtn.addEventListener("click", openDeleteDialog);
+  }
+  if (eventFormLink) {
+    eventFormLink.addEventListener("click", function (event) {
+      if (!eventFormLink.getAttribute("href")) event.preventDefault();
+    });
+  }
+  if (regExportLink) {
+    regExportLink.addEventListener("click", function () {
+      toast("Preparing your CSV download…");
+    });
+  }
+
+  function resetEventsUI() {
+    state.eventSeq += 1;
+    state.regs.seq += 1;
+    state.events = [];
+    state.eventsLoaded = false;
+    state.eventsLoading = false;
+    state.eventsError = null;
+    state.google = { sheetsConfigured: false, serviceAccountEmail: null };
+    state.currentEventId = null;
+    state.eventDetailOpen = false;
+    state.eventFormMode = "create";
+    state.editingEventId = null;
+    state.sheetInputFor = null;
+    state.currentReg = null;
+    [eventDialog, deleteDialog, regDialog].forEach(function (dialog) {
+      if (dialog && dialog.open) {
+        try { dialog.close(); } catch (e) { /* ignore */ }
+      }
+    });
+    if (eventsList) eventsList.textContent = "";
+    if (eventsEmpty) eventsEmpty.hidden = true;
+    if (eventsError) eventsError.hidden = true;
+    if (eventsIndex) eventsIndex.hidden = false;
+    if (eventDetail) eventDetail.hidden = true;
+    if (eventsCountLabel) eventsCountLabel.textContent = "—";
+    var evCountEl = $("[data-tab-count-events]");
+    if (evCountEl) evCountEl.textContent = "—";
+    resetRegsState();
+    resetCsvPicker();
+    hideSheetError();
   }
 
   /* ---------------------------------------------------------- boot */

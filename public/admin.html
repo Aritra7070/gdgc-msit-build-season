@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" href="/assets/img/favicon.png">
   <link rel="preload" href="/assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/base.css?v=5">
-  <link rel="stylesheet" href="/assets/css/admin.css?v=5">
+  <link rel="stylesheet" href="/assets/css/admin.css?v=6">
   <script src="/assets/js/theme-init.js?v=2"></script>
 </head>
 <body class="admin-body">
@@ -123,6 +123,15 @@
 
     <!-- ========================================================== DASHBOARD -->
     <div data-view-app hidden>
+      <div class="wrap admin-tabs-bar">
+        <nav class="admin-tabs" role="tablist" aria-label="Organizer console sections">
+          <button class="admin-tab" type="button" role="tab" id="admin-tab-roster" aria-selected="true" aria-controls="admin-panel-roster" data-admin-tab="roster">Roster <span class="admin-tab-count" data-tab-count-members>—</span></button>
+          <button class="admin-tab" type="button" role="tab" id="admin-tab-events" aria-selected="false" aria-controls="admin-panel-events" data-admin-tab="events" tabindex="-1">Events <span class="admin-tab-count" data-tab-count-events>—</span></button>
+        </nav>
+        <span class="admin-tabs-note mono">Organizer desk / 2025—26</span>
+      </div>
+
+      <div id="admin-panel-roster" role="tabpanel" aria-labelledby="admin-tab-roster" data-tab-panel="roster">
       <div class="wrap dash-main">
         <header class="dash-head">
           <p class="sec-label"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Organizer desk / Season 2025—26</p>
@@ -303,12 +312,185 @@
           </footer>
         </section>
       </div>
+      </div>
+
+      <!-- ========================================================== EVENTS -->
+      <div id="admin-panel-events" role="tabpanel" aria-labelledby="admin-tab-events" data-tab-panel="events" hidden>
+        <div class="wrap dash-main events-main">
+          <!-- EVENTS INDEX -->
+          <div data-events-index>
+            <header class="dash-head">
+              <p class="sec-label"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Events desk / Google Forms</p>
+              <div class="dash-title-row">
+                <h1>The <em>events</em>.</h1>
+                <div class="dash-actions">
+                  <button class="btn btn-ghost" type="button" data-events-refresh>
+                    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 8.2A6.6 6.6 0 1 0 16.4 12"></path><path d="M16.8 3.6v4.7h-4.7"></path></svg>
+                    Refresh
+                  </button>
+                  <button class="btn btn-primary" type="button" data-event-new>
+                    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4v12M4 10h12"></path></svg>
+                    New event
+                  </button>
+                </div>
+              </div>
+              <div class="dash-meta">
+                <span class="live-status"><span class="live-dot" aria-hidden="true"></span> Events &amp; registrations</span>
+                <span data-events-count-label>—</span>
+                <span class="dash-meta-note">Create an event, then sync its Google Form responses or import a CSV.</span>
+              </div>
+            </header>
+
+            <div class="events-grid" data-events-list aria-live="polite"></div>
+
+            <div class="events-empty" data-events-empty hidden>
+              <span class="roster-empty-mark mono">No events yet</span>
+              <h3>Put the next session on the desk.</h3>
+              <p>Create an event, paste its Google Form link, and connect the response Sheet (or upload a CSV) to see everyone who registered.</p>
+              <button class="btn btn-primary btn-sm" type="button" data-event-empty-new>Create your first event</button>
+            </div>
+
+            <div class="roster-error events-error" data-events-error hidden>
+              <span class="roster-empty-mark mono">Connection</span>
+              <h3>The events didn’t load.</h3>
+              <p data-events-error-text>Something went wrong while reading the events list.</p>
+              <button class="btn btn-ghost btn-sm" type="button" data-events-retry>Try again</button>
+            </div>
+          </div>
+
+          <!-- EVENT DETAIL -->
+          <div data-event-detail hidden>
+            <button class="event-back" type="button" data-event-back>← All events</button>
+            <header class="event-detail-head">
+              <div class="event-detail-title">
+                <div class="event-detail-badges">
+                  <span class="status-pill" data-event-status>—</span>
+                  <span class="mono" data-event-when>—</span>
+                </div>
+                <h1 data-event-title>Event</h1>
+                <div class="event-detail-meta" data-event-meta></div>
+                <p class="event-detail-desc" data-event-desc hidden></p>
+              </div>
+              <div class="dash-actions event-detail-actions">
+                <a class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener" data-event-form-link hidden>Open Google Form ↗</a>
+                <button class="btn btn-ghost btn-sm" type="button" data-event-edit>Edit event</button>
+                <button class="btn btn-ghost btn-sm btn-danger-ghost" type="button" data-event-delete>Delete</button>
+              </div>
+            </header>
+
+            <section class="reg-sources" aria-label="Get registrations">
+              <div class="reg-source" data-sheet-tool>
+                <div class="reg-source-head">
+                  <span class="source-num mono">01 / Google Sheet</span>
+                  <span class="status-chip mono" data-sheet-status>Live sync</span>
+                </div>
+                <h2>Sync from the response Sheet</h2>
+                <p class="reg-source-copy">In Google Forms, open <b>Responses → Link to Sheets</b>. Paste that Sheet link here — the console pulls every new response and skips duplicates.</p>
+                <div class="reg-sheet-connected" data-sheet-connected hidden>
+                  <a class="text-link" data-sheet-link target="_blank" rel="noopener">Open response Sheet ↗</a>
+                  <button class="btn btn-primary btn-sm" type="button" data-sheet-sync>Sync now</button>
+                </div>
+                <form class="reg-sheet-form" data-sheet-form novalidate>
+                  <label class="sr-only" for="event-sheet-quick">Google Sheet link</label>
+                  <input id="event-sheet-quick" type="url" data-sheet-url placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" spellcheck="false">
+                  <button class="btn btn-ghost btn-sm" type="submit" data-sheet-save>Save &amp; sync</button>
+                  <p class="field-error" data-sheet-error hidden></p>
+                </form>
+                <p class="reg-source-note mono" data-sheet-hint hidden></p>
+              </div>
+
+              <div class="reg-source" data-csv-tool>
+                <div class="reg-source-head">
+                  <span class="source-num mono">02 / CSV file</span>
+                  <span class="status-chip mono">No setup</span>
+                </div>
+                <h2>Import a CSV from Google Forms</h2>
+                <p class="reg-source-copy">In Google Sheets: <b>File → Download → Comma-separated values (.csv)</b>. Upload the file — every answer is kept and duplicates are skipped.</p>
+                <input class="sr-only" type="file" id="event-csv-file" accept=".csv,text/csv" data-csv-file>
+                <div class="reg-csv-box">
+                  <button class="btn btn-ghost btn-sm" type="button" data-csv-choose>Choose CSV file</button>
+                  <span class="reg-file-name mono" data-csv-filename>No file chosen</span>
+                  <button class="btn btn-primary btn-sm" type="button" data-csv-import disabled>Import CSV</button>
+                </div>
+                <p class="field-error" data-csv-error hidden></p>
+                <p class="reg-source-note mono">Works locally, on Vercel, and without any Google Cloud setup.</p>
+              </div>
+            </section>
+
+            <section class="roster-panel reg-panel" data-reg-panel aria-labelledby="reg-title">
+              <header class="roster-head">
+                <div class="roster-title">
+                  <p class="panel-kicker mono">Registrations</p>
+                  <h2 id="reg-title">People who registered</h2>
+                  <p class="roster-subtitle">Open a row for every answer from the Google Form.</p>
+                </div>
+                <div class="roster-tools" role="search" aria-label="Search event registrations">
+                  <div class="search-field">
+                    <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8.6" cy="8.6" r="5.4"></circle><path d="m12.7 12.7 4 4"></path></svg>
+                    <label class="sr-only" for="reg-q">Search registrations</label>
+                    <input id="reg-q" type="search" placeholder="Search name, email or answer" autocomplete="off" spellcheck="false" data-reg-search>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" type="button" data-reg-reset>Reset</button>
+                  <a class="btn btn-primary btn-sm" href="#" download data-reg-export>Export CSV</a>
+                </div>
+              </header>
+
+              <div class="roster-bar">
+                <span class="mono" data-reg-count>Reading registrations…</span>
+                <span class="sync mono" data-reg-sync hidden><span class="sync-dot" aria-hidden="true"></span> Syncing</span>
+              </div>
+
+              <div class="roster-table-wrap">
+                <table class="roster-table reg-table">
+                  <caption class="sr-only">People registered for this event, newest first</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Registrant</th>
+                      <th scope="col">Registered</th>
+                      <th scope="col">Source</th>
+                      <th scope="col"><span class="sr-only">Open registration</span></th>
+                    </tr>
+                  </thead>
+                  <tbody data-reg-body></tbody>
+                </table>
+
+                <div class="roster-empty" data-reg-empty hidden>
+                  <span class="roster-empty-mark mono">No registrations</span>
+                  <h3 data-reg-empty-title>No registrations yet.</h3>
+                  <p data-reg-empty-text>Sync the Google Sheet or import a CSV above and everyone who registered will land here.</p>
+                  <button class="btn btn-ghost btn-sm" type="button" data-reg-empty-reset hidden>Clear the search</button>
+                </div>
+
+                <div class="roster-error" data-reg-error hidden>
+                  <span class="roster-empty-mark mono">Connection</span>
+                  <h3>The registrations didn’t load.</h3>
+                  <p data-reg-error-text>Something went wrong while reading the registration list.</p>
+                  <button class="btn btn-ghost btn-sm" type="button" data-reg-retry>Try again</button>
+                </div>
+              </div>
+
+              <footer class="roster-foot">
+                <div class="roster-limit">
+                  <label class="mono" for="reg-limit">Rows</label>
+                  <select id="reg-limit" class="admin-select admin-select--sm" data-reg-limit>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                  </select>
+                  <span class="mono" data-reg-range>—</span>
+                </div>
+                <nav class="pager" aria-label="Registration pages" data-reg-pager></nav>
+              </footer>
+            </section>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
 
   <footer class="admin-foot">
     <div class="wrap admin-foot-inner">
-      <p>GDGC MSIT organizer console. Member data stays in the chapter’s local database.</p>
+      <p>GDGC MSIT organizer console. Member and event data stays in the chapter’s database.</p>
       <p class="mono"><a href="/">gdgcmsit → home</a> · Season 2025—26</p>
     </div>
   </footer>
@@ -369,8 +551,138 @@
     </article>
   </dialog>
 
+  <!-- ========================================================== EVENT EDITOR -->
+  <dialog class="member-dialog event-dialog" data-event-dialog aria-labelledby="event-dialog-title">
+    <article class="member-sheet event-sheet">
+      <div class="member-strip" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button class="member-close" type="button" data-event-close aria-label="Close event editor">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"></path></svg>
+      </button>
+      <header class="event-dialog-head">
+        <p class="mono" data-event-dialog-kicker>Event editor / New</p>
+        <h2 id="event-dialog-title" data-event-dialog-title>Create an event</h2>
+      </header>
+      <form class="event-form" data-event-form novalidate>
+        <div class="field">
+          <label for="event-title">Event title</label>
+          <input id="event-title" name="title" type="text" maxlength="100" required placeholder="e.g. Build with AI workshop" autocomplete="off">
+          <p class="field-error" data-error-for="title" hidden></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="event-date">Date</label>
+            <input id="event-date" name="date" type="date">
+            <p class="field-error" data-error-for="date" hidden></p>
+          </div>
+          <div class="field">
+            <label for="event-time">Start time</label>
+            <input id="event-time" name="time" type="time">
+            <p class="field-error" data-error-for="time" hidden></p>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="event-venue">Venue</label>
+            <input id="event-venue" name="venue" type="text" maxlength="120" placeholder="JC Bose Auditorium, MSIT" autocomplete="off">
+            <p class="field-error" data-error-for="venue" hidden></p>
+          </div>
+          <div class="field">
+            <label for="event-status">Status</label>
+            <select id="event-status" name="status">
+              <option value="open">Registration open</option>
+              <option value="closed">Registration closed</option>
+              <option value="draft">Draft</option>
+            </select>
+            <p class="field-error" data-error-for="status" hidden></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="event-form-url">Google Form link <span class="label-optional">optional</span></label>
+          <input id="event-form-url" name="formUrl" type="url" maxlength="600" placeholder="https://forms.gle/…" autocomplete="off" spellcheck="false">
+          <p class="field-hint">Where students register. Shown as “Open Google Form” on the event.</p>
+          <p class="field-error" data-error-for="formUrl" hidden></p>
+        </div>
+        <div class="field">
+          <label for="event-sheet-url">Google Sheet link <span class="label-optional">optional</span></label>
+          <input id="event-sheet-url" name="sheetUrl" type="url" maxlength="800" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" spellcheck="false">
+          <p class="field-hint">In Google Forms: Responses → Link to Sheets. Share that Sheet with the service account email so Sync can read it.</p>
+          <p class="field-error" data-error-for="sheetUrl" hidden></p>
+        </div>
+        <div class="field">
+          <label for="event-description">Description <span class="label-optional">optional</span></label>
+          <textarea id="event-description" name="description" maxlength="1000" rows="3" placeholder="What is the session about?"></textarea>
+          <p class="field-error" data-error-for="description" hidden></p>
+        </div>
+        <div class="form-error" data-event-form-error role="alert" hidden></div>
+        <footer class="event-form-actions">
+          <button class="btn btn-ghost" type="button" data-event-cancel>Cancel</button>
+          <button class="btn btn-primary" type="submit" data-event-save><span data-event-save-label>Create event</span></button>
+        </footer>
+      </form>
+    </article>
+  </dialog>
+
+  <!-- ========================================================== DELETE EVENT -->
+  <dialog class="member-dialog event-delete-dialog" data-event-delete-dialog aria-labelledby="event-delete-title">
+    <article class="member-sheet event-delete-sheet">
+      <div class="member-strip" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button class="member-close" type="button" data-event-delete-cancel aria-label="Cancel delete">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"></path></svg>
+      </button>
+      <div class="event-delete-body">
+        <p class="mono">Delete event</p>
+        <h2 id="event-delete-title">Delete <span data-delete-event-name>this event</span>?</h2>
+        <p class="event-delete-copy">This removes the event and its <strong data-delete-event-count>0</strong> imported registrations from the console. The Google Form, response Sheet and any CSV files are left untouched.</p>
+        <div class="event-form-actions">
+          <button class="btn btn-ghost" type="button" data-event-delete-cancel>Keep event</button>
+          <button class="btn btn-danger-solid" type="button" data-event-delete-confirm>Delete event</button>
+        </div>
+      </div>
+    </article>
+  </dialog>
+
+  <!-- ========================================================== REGISTRATION PROFILE -->
+  <dialog class="member-dialog reg-dialog" data-reg-dialog aria-labelledby="reg-dialog-title">
+    <article class="member-sheet">
+      <div class="member-strip" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button class="member-close" type="button" data-reg-close aria-label="Close registration details">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"></path></svg>
+      </button>
+      <header class="member-head">
+        <div class="member-avatar" data-reg-initials aria-hidden="true">—</div>
+        <div class="member-head-text">
+          <p class="mono" data-reg-kicker>Event registration</p>
+          <h2 id="reg-dialog-title" data-reg-name>Registrant</h2>
+          <p class="member-track"><a class="member-email-link" data-reg-email href="#">—</a></p>
+        </div>
+      </header>
+      <dl class="member-grid">
+        <div>
+          <dt class="mono">Registered at</dt>
+          <dd data-reg-when>—</dd>
+        </div>
+        <div>
+          <dt class="mono">Source</dt>
+          <dd data-reg-source>—</dd>
+        </div>
+        <div class="member-cell--wide">
+          <dt class="mono">Event</dt>
+          <dd data-reg-event>—</dd>
+        </div>
+      </dl>
+      <div class="reg-answers">
+        <p class="mono reg-answers-head">Google Form answers</p>
+        <dl class="reg-answer-list" data-reg-answers></dl>
+      </div>
+      <footer class="member-actions">
+        <button class="btn btn-primary btn-sm" type="button" data-reg-copy-email>Copy email</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-reg-close>Close</button>
+      </footer>
+    </article>
+  </dialog>
+
   <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-  <script src="/assets/js/admin.js?v=2" defer></script>
+  <script src="/assets/js/admin.js?v=3" defer></script>
 </body>
 </html>

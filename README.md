@@ -1,6 +1,6 @@
 # GDGC MSIT — Build Season
 
-A complete chapter site for **Google Developer Groups on Campus, Meghnad Saha Institute of Technology, Kolkata**: a full landing page, database-backed member registration and login, a member card portal, and a restricted organizer console with the full roster and CSV export.
+A complete chapter site for **Google Developer Groups on Campus, Meghnad Saha Institute of Technology, Kolkata**: a full landing page, database-backed member registration and login, a member card portal, and a restricted organizer console with the full roster, CSV export, and an **events desk** that pulls Google Form registrations from a linked Google Sheet or an imported CSV.
 
 **Live:** https://gdgc-msit-build-season.vercel.app
 
@@ -42,6 +42,9 @@ Open **http://localhost:3000**.
 | `FIREBASE_PROJECT_ID` | — | Alternative to `FIREBASE_SERVICE_ACCOUNT_JSON` (with email + private key below) |
 | `FIREBASE_CLIENT_EMAIL` | — | Firebase Admin service account client email |
 | `FIREBASE_PRIVATE_KEY` | — | Firebase Admin private key (keep `\n` newlines) |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | — | Optional service account JSON for Google Sheets sync. Leave unset to reuse the Firebase service account; set it when running SQLite locally but still wanting Sheet sync |
+| `GOOGLE_CLIENT_EMAIL` | — | Alternative to `GOOGLE_SERVICE_ACCOUNT_JSON` (with `GOOGLE_PRIVATE_KEY`) |
+| `GOOGLE_PRIVATE_KEY` | — | Service account private key for Google Sheets sync (keep `\n` newlines) |
 | `DB_PATH` | `data/gdgc.db` | Local SQLite file location when Firebase env vars are not set |
 | `DB_DRIVER` | auto | Optionally force `firestore` or `sqlite` |
 | `TRUST_PROXY` | off (auto on Vercel) | Set `1` behind a reverse proxy so rate limits use `X-Forwarded-For` and origin checks accept `X-Forwarded-Host` |
@@ -83,6 +86,38 @@ The image binds to `0.0.0.0:3000`, stores SQLite at `/data/gdgc.db` and trusts t
 
 ---
 
+## Event registrations from Google Forms
+
+The **Events** tab in the organizer console (`/admin#events`) lets an organizer create events, open an event desk, and pull in everyone who registered through its Google Form. Registration itself stays on Google Forms; the console only reads the responses. There are two ways to bring them in, and both can be used on the same event:
+
+### 1. Sync from a Google Sheet (live)
+
+1. In Google Forms, open **Responses → Link to Sheets** to create the response spreadsheet.
+2. Share that spreadsheet with the service account email as **Viewer** (the email is shown in the event's Sheet panel, e.g. `firebase-adminsdk-…@…iam.gserviceaccount.com`).
+3. In Google Cloud Console (the project behind the Firebase/Firestore setup), enable **Google Sheets API** under *APIs & Services → Library*.
+4. Paste the spreadsheet link into the event (either in the event editor or the Sheet panel) and press **Sync now**.
+
+- On Vercel, the existing `FIREBASE_SERVICE_ACCOUNT_JSON` (or the three split `FIREBASE_*` variables) is reused — no new secret is needed once the Sheets API is enabled and the sheet is shared.
+- Locally with SQLite, set `GOOGLE_SERVICE_ACCOUNT_JSON` to the service account JSON so the store stays on SQLite while Sheet sync gets credentials. (Alternatively set `FIREBASE_SERVICE_ACCOUNT_JSON` together with `DB_DRIVER=sqlite`.)
+- The read-only `spreadsheets.readonly` scope is requested. A `#gid=…` in the Sheet link selects that tab; otherwise the first tab is read.
+- Re-syncing is safe: existing responses are skipped and only new rows are added.
+
+### 2. Import a CSV from Google Forms (no setup)
+
+In Google Sheets: **File → Download → Comma-separated values (.csv)**, then upload that file in the event's CSV panel. This works everywhere — Vercel, local SQLite, or a server with no Google Cloud credentials — and is the fallback if the Sheet cannot be shared.
+
+### What gets captured
+
+- The first row is treated as the form's question headers; every column is kept as an answer and shown in each registrant's profile dialog.
+- Name, email and timestamp are inferred from headers such as `Full Name`, `Email Address` and `Timestamp`; all other questions (branch, year, track, phone, T-shirt size, “why do you want to join”, etc.) are stored verbatim.
+- Duplicate suppression uses timestamp + email when both exist, otherwise a hash of the row's answers. Re-importing the same CSV or re-syncing the Sheet skips rows that already exist.
+- Each event desk supports search across names, emails and answers, pagination, a profile dialog for every answer, and **Export CSV** with a formula-injection guard.
+- Limits: up to 5,000 response rows per import/sync, CSV uploads up to 1.5 MB.
+
+The Events desk is organizer-only; organizer-created events are not yet rendered on the public landing page.
+
+---
+
 ## What's included
 
 ### Landing page (`/`)
@@ -109,8 +144,9 @@ The image binds to `0.0.0.0:3000`, stores SQLite at `/data/gdgc.db` and trusts t
 ### Organizer console (`/admin`)
 
 - Separate organizer login; member sessions cannot access admin APIs or dashboard data.
-- Roster statistics, track/year distribution, search, track/year filters, pagination, member detail dialog, copy-field actions, and CSV export.
-- Responsive from 320 px to desktop, with light/dark support.
+- **Roster tab:** statistics, track/year distribution, search, track/year filters, pagination, member detail dialog, copy-field actions, and CSV export.
+- **Events tab:** create, edit and delete events (title, date, time, venue, status, description, Google Form link, Google Sheet link); an event desk with Sheet sync, CSV import, search, pagination, registration profile dialog with every Google Form answer, and per-event CSV export.
+- Responsive from 320 px to desktop, with light/dark support. `/admin#events` deep-links straight to the Events tab.
 
 ---
 
@@ -130,6 +166,15 @@ All responses are JSON (success: `{ "ok": true, ... }`; errors: `{ "ok": false, 
 | `GET` | `/api/admin/overview` | admin | Counts and distributions |
 | `GET` | `/api/admin/members` | admin | Paginated roster; `q`, `track`, `year`, `page`, `limit` |
 | `GET` | `/api/admin/export.csv` | admin | Full roster as CSV (UTF-8 BOM, formula-injection guard) |
+| `GET` | `/api/admin/events` | admin | Events list with registration counts + Sheet-sync config info |
+| `POST` | `/api/admin/events` | admin | Create an event |
+| `GET` | `/api/admin/events/:id` | admin | Event detail |
+| `PATCH` | `/api/admin/events/:id` | admin | Update an event (also clear fields with `""`) |
+| `DELETE` | `/api/admin/events/:id` | admin | Delete an event and its imported registrations |
+| `GET` | `/api/admin/events/:id/registrations` | admin | Paginated/searchable registrations; `q`, `page`, `limit` |
+| `GET` | `/api/admin/events/:id/export.csv` | admin | Event registrations as CSV (all answers, BOM, formula guard) |
+| `POST` | `/api/admin/events/:id/sync-sheet` | admin | Pull responses from the event's linked Google Sheet |
+| `POST` | `/api/admin/events/:id/import-csv` | admin | Import responses from a Google Forms CSV (`{ "csv": "…" }`) |
 
 Validation is enforced on both client and server:
 
@@ -139,6 +184,7 @@ Validation is enforced on both client and server:
 - Password: at least 8 characters, with a letter and a number
 - Email: unique, normalised to lowercase
 - Motivation: up to 400 characters; GitHub must be an `http(s)` URL
+- Events: title 2–100 characters; optional date `YYYY-MM-DD`, time `HH:MM`, venue ≤ 120 characters, description ≤ 1,000 characters, status `open | closed | draft`; Google Form link must be `http(s)`; Sheet link must be a Google Sheets URL (or spreadsheet id)
 
 ---
 
@@ -151,8 +197,9 @@ Validation is enforced on both client and server:
 - Rate limits: registration 12 / 15 min per IP; member login 8 / 15 min per IP+email; organizer login 6 / 15 min per IP+email. Persisted in Firestore in production (in-memory in local SQLite mode).
 - Firestore security rules (`firestore.rules`) deny all direct client reads/writes — database access runs exclusively through the server-side Admin SDK.
 - Honeypot field on registration; generic error messages do not reveal whether an email exists.
-- Admin routes require an admin session server-side, not just a hidden UI.
-- CSV cells beginning with formula characters are prefixed to prevent spreadsheet injection.
+- Admin routes require an admin session server-side, not just a hidden UI. This includes every Events and registration API route.
+- Event CSV / Sheet import data is untrusted: imported answers are stored as plain text, rendered with `textContent` (never HTML), length-capped, and every event CSV export cell is passed through the spreadsheet formula-injection guard.
+- Google Sheets access is read-only (`spreadsheets.readonly`), uses a server-side service-account JWT signed with `node:crypto` (never exposed to the browser), and only reads sheets that were explicitly shared with that service account. Sheet links are validated before saving; sync/import/delete mutations enforce same-origin checks.
 
 This is a college project, not a hardened enterprise system. Keep secrets in environment variables (never in git), run behind HTTPS, and review access logs periodically.
 
@@ -172,8 +219,11 @@ lib/app.js             Shared API router, validation, auth, rate limits and head
 lib/store.js           Store selector (Cloud Firestore vs local SQLite)
 lib/store-firestore.js Firestore data store and persistent rate limiter
 lib/firebase.js        Lazy Firebase Admin SDK singleton
-lib/db.js              Local SQLite schema, queries and organizer seeding
-lib/security.js        scrypt hashing, session tokens, member IDs, CSV escaping
+lib/db.js              Local SQLite schema, queries, events and organizer seeding
+lib/csv.js             Dependency-free CSV reader for Google Forms exports
+lib/registrants.js     Normalises Sheet/CSV rows: name, email, timestamp, answers, dedupe key
+lib/google-sheets.js   Service-account JWT + read-only Google Sheets API client
+lib/security.js        scrypt hashing, session tokens, member/event IDs, CSV escaping
 public/
   index.html           Landing page
   portal.html          Member card portal
@@ -204,6 +254,8 @@ data/                  Local SQLite database (created on first run, git-ignored)
 ## Limitations
 
 - Email verification, password reset and profile editing are intentionally out of scope.
-- One SQLite file and one Node process; suitable for a chapter-sized roster, not horizontal scaling.
-- Rate limits are per process and reset on restart.
+- Event registrations are collected on Google Forms. The Events desk lives in the organizer console; organizer-created events are not yet rendered on the public landing page.
+- A single import or Sheet sync handles up to 5,000 response rows (CSV uploads must be under 1.5 MB). Duplicate suppression uses timestamp + email, or a content hash when no timestamp is present; editing a response in place may therefore appear as a new registration if its timestamp changes.
+- Imported registrations can be searched, inspected and exported; editing or deleting individual imported rows is not exposed yet.
+- Local SQLite mode is single-process and resets in-memory rate limits on restart; production uses Firestore for persistent rate limits and does not run on ephemeral serverless storage without Firestore.
 - Images are optimised for the page but not served through an image CDN.
