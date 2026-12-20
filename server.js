@@ -81,12 +81,16 @@ async function serveStatic(req, res, url) {
   const ext = path.extname(full).toLowerCase();
   const type = MIME[ext] || "application/octet-stream";
   const isAsset = pathname.startsWith("/assets/");
+  const isHtml = type.startsWith("text/html");
   const body = await readFile(full);
   res.writeHead(200, {
     "Content-Type": type,
     "Content-Length": body.length,
-    "Cache-Control": isAsset ? "public, max-age=86400" : "no-cache",
-    "Last-Modified": info.mtime.toUTCString(),
+    "Cache-Control": isAsset ? "public, max-age=86400" : isHtml ? "no-store, max-age=0, must-revalidate" : "no-cache",
+    /* Assets can carry a validator; HTML must never go stale across deploys.
+       The deployment filesystem gives HTML a fixed 2018 mtime, which made
+       conditional requests (If-Modified-Since) answer 304 with old markup. */
+    ...(isAsset ? { "Last-Modified": info.mtime.toUTCString() } : {}),
     ...SECURITY_HEADERS,
   });
   res.end(req.method === "HEAD" ? undefined : body);
