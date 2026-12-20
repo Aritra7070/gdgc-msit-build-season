@@ -12,20 +12,23 @@
 
   /* ---------------------------------------------------------- theme */
   var themeMeta = $('meta[name="theme-color"]');
+  var themeButtons = $$("[data-theme-set]");
   function paintTheme(theme) {
-    if (theme === "dark") root.setAttribute("data-theme", "dark");
+    var dark = theme === "dark";
+    if (dark) root.setAttribute("data-theme", "dark");
     else root.removeAttribute("data-theme");
-    if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#0F100C" : "#F3F0E7");
-    $$("[data-theme-toggle]").forEach(function (btn) {
-      var dark = theme === "dark";
-      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-      btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#0F100C" : "#F3F0E7");
+    var active = dark ? "dark" : "light";
+    $$("[data-theme-switch]").forEach(function (sw) { sw.setAttribute("data-active", active); });
+    themeButtons.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-theme-set") === active ? "true" : "false");
     });
   }
   paintTheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
-  $$("[data-theme-toggle]").forEach(function (btn) {
+  themeButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      var next = btn.getAttribute("data-theme-set") === "dark" ? "dark" : "light";
+      if ((root.getAttribute("data-theme") === "dark" ? "dark" : "light") === next) return;
       root.classList.add("theme-switching");
       try { window.localStorage.setItem("gdgc-theme", next); } catch (e) { /* private mode */ }
       paintTheme(next);

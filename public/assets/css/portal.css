@@ -388,23 +388,35 @@
     gap: 4px;
   }
 }
+@media (max-width: 480px) {
+  .portal-body .brand-lockup {
+    height: 19px;
+  }
+  .portal-head-actions .btn-sm {
+    min-height: 36px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .portal-body .brand-lockup {
+    height: 18px;
+  }
+}
 @media (max-width: 380px) {
   .portal-body .head-inner {
     gap: 6px;
   }
   .portal-body .brand-lockup {
-    height: 15px;
+    height: 14px;
   }
   .portal-head-actions {
     gap: 6px;
   }
-  .portal-head-actions .theme-toggle {
-    width: 32px;
-    height: 32px;
-  }
   .portal-head-actions .btn-sm {
-    padding-inline: 8px;
-    font-size: 12px;
+    min-height: 34px;
+    padding-inline: 7px;
+    font-size: 11.5px;
   }
   .id-card-top {
     gap: 8px;

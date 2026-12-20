@@ -90,7 +90,7 @@ The image binds to `0.0.0.0:3000`, stores SQLite at `/data/gdgc.db` and trusts t
 - Editorial “Build Season” identity: warm paper and ink, cobalt, Google-colour micro-accents, oversized display type, ticket stubs and a yearbook roster.
 - Hero, community overview, six tracks, event archive and 2026 season record, achievements, team highlights, FAQ, and social/contact links.
 - Real chapter photography, event posters and member portraits, all served locally.
-- Light/dark theme toggle with `localStorage` persistence and a `theme-color` update.
+- Light (warm paper) and dark (ink) editions, with an explicit **Light / Dark** switch in the header of every page — landing, member portal, organizer console and 404. Light is the default edition; the choice is saved in `localStorage` and restored before first paint. On narrow screens the switch collapses to sun/moon icons, and `color-scheme` keeps native controls in step.
 - Adaptive header: in the light theme the paper header inverts to ink while it floats over the dark sections (field note, join band, footer) and returns to paper over light sections. The dark theme skips the swap, and the change is applied live when the theme is toggled.
 - Scroll-linked storytelling: a fixed reading-progress bar, a parallax hero, a pinned horizontal tracks rail with per-card stages, live counter/progress bar and a closing orange “Pick one. Start building.” call-to-action tile, plus a pinned scroll-lit field note with a line meter. Below 981 px and with `prefers-reduced-motion`, all of it falls back to a static grid / plain readable section.
 - Scroll reveals, animated counters, marquee with pause control, FAQ accordion, mobile menu, and a member-aware header.

@@ -33,6 +33,7 @@
 }
 
 :root {
+  color-scheme: light;
   --paper: #f3f0e7;
   --paper-2: #eae6da;
   --card: #fbf9f2;
@@ -61,6 +62,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --paper: #0f100c;
   --paper-2: #15160f;
   --card: #1a1b14;
@@ -505,34 +507,56 @@ html:not([data-theme="dark"]) .site-head.is-inverted .brand-lockup--dark {
   background: var(--green);
   border-radius: 50%;
 }
-.theme-toggle {
-  width: 38px;
+/* Two-option day/night switch. The active half is an ink pill, so it reads
+   clearly over paper, ink and the inverted header. Labels hide on narrow
+   screens and the sun/moon icons carry the choice. */
+.theme-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 2px;
   height: 38px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  flex: none;
+}
+.theme-opt {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--line-strong);
-  border-radius: 50%;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
   background: transparent;
-  color: var(--ink);
+  color: var(--muted);
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   transition:
-    background-color 0.18s,
-    transform 0.18s,
-    border-color 0.18s;
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
 }
-.theme-toggle:hover {
-  background: var(--paper-2);
-  border-color: var(--ink);
-  transform: rotate(-12deg);
+.theme-opt svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
 }
-.icon-moon {
-  display: none;
+.theme-opt:hover {
+  color: var(--ink);
 }
-[data-theme="dark"] .icon-sun {
-  display: none;
+.theme-opt[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }
-[data-theme="dark"] .icon-moon {
-  display: block;
+.theme-opt:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 .menu-btn {
   display: none;
@@ -1221,6 +1245,19 @@ dialog[open]::backdrop {
 }
 
 /* ---------------------------------------------------------- responsive base */
+@media (max-width: 1040px) {
+  .theme-opt {
+    width: 30px;
+    padding: 0;
+  }
+  .theme-opt svg {
+    width: 15px;
+    height: 15px;
+  }
+  .theme-opt-label {
+    display: none;
+  }
+}
 @media (max-width: 1080px) {
   .main-nav {
     gap: 16px;
@@ -1322,9 +1359,8 @@ dialog[open]::backdrop {
   .brand-lockup {
     height: 19px;
   }
-  .theme-toggle {
-    width: 36px;
-    height: 36px;
+  .theme-opt {
+    width: 28px;
   }
   .menu-btn {
     width: 38px;
@@ -1342,14 +1378,23 @@ dialog[open]::backdrop {
     gap: 8px;
   }
   .brand-lockup {
-    height: 17px;
+    height: 16px;
   }
   .head-actions {
     gap: 8px;
   }
-  .theme-toggle {
-    width: 34px;
+  .theme-switch {
+    gap: 1px;
     height: 34px;
+    padding: 2px;
+  }
+  .theme-opt {
+    width: 26px;
+    height: 28px;
+  }
+  .theme-opt svg {
+    width: 13px;
+    height: 13px;
   }
   .menu-btn {
     width: 36px;
